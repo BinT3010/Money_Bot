@@ -58,6 +58,7 @@ final class ChatScreen {
         send.setMinWidth(0);send.setMinimumWidth(0);LinearLayout.LayoutParams sendParams=(LinearLayout.LayoutParams)send.getLayoutParams();sendParams.width=host.dp(76);sendParams.height=host.dp(48);sendParams.leftMargin=host.dp(8);send.setLayoutParams(sendParams);
         box.addView(compose);
         if(!state.isNull("pending"))host.button(box,"Kiểm tra kết quả đang chờ",()->host.chatAction(new JSONObject().put("action","retry")));
+        if(d==null)MomoScreen.render(host); // có bản nháp thì hoàn tất nó trước, server cũng từ chối nháp thứ hai
     }
 
     private static String lastValidReply(JSONObject state) throws Exception {
