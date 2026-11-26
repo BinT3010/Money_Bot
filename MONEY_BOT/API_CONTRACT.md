@@ -22,6 +22,7 @@ Compatibility baseline: endpoint declarations retained by this refactor.
 | GET | `/api/chat/{sid}` |
 | POST | `/api/chat/{sid}` |
 | POST | `/api/chat/{sid}/receipt` |
+| POST | `/api/chat/{sid}/notification` (bổ sung, feature/momo-notification) |
 | GET | `/api/transactions` |
 | POST | `/api/transactions` |
 | PUT | `/api/transactions/{rid}` |
