@@ -12,7 +12,8 @@ from typing import Callable
 from typing import Annotated
 
 from fastapi import FastAPI, Depends, Header, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from moneybot.auth import Auth
@@ -91,7 +92,24 @@ def create_app(data_dir=None, today_provider=None):
                            engine=engine, snapshot=snapshot)
     for module in (auth_routes, chat, transactions, budget, bills):
         module.register(app, deps)
+    mount_web(app)
     return app
+
+
+WEB_DIR = Path(__file__).resolve().parents[2] / "web"
+
+
+def mount_web(app, web_dir=WEB_DIR):
+    """Phục vụ client web PC (HTML/CSS/JS tĩnh) cùng origin với /api, không cần CORS.
+    Web chỉ hiển thị và gửi yêu cầu; mọi tính toán tài chính vẫn ở các route /api."""
+    if not Path(web_dir).is_dir():
+        return
+
+    @app.get("/web", include_in_schema=False)
+    def web_root():
+        return RedirectResponse("/web/")
+
+    app.mount("/web", StaticFiles(directory=web_dir, html=True), name="web")
 
 
 app = create_app()
