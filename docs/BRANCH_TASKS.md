@@ -14,6 +14,14 @@ All feature PRs target staging. Each worker uses its own worktree.
 | feature/budget-range-feedback | Backend-defined acceptable allocation ranges for necessary expenses, with Android feedback | Java BudgetScreen; backend budget.py, routes/budget.py; isolated backend and Java tests |
 | experiment/evaluation | Reproducible independent acceptance evidence and cross-feature checks | evaluation harness, summary tooling, cross-feature test modules, human-trial protocol |
 
+## Web PC client
+
+The PC web client lives in `MONEY_BOT/web` (plain HTML/CSS/JS, no build step,
+no new dependency) and is served by the backend at `/web/`. Branches
+`feature/web-foundation`, `feature/web-auth`, `feature/web-chat`, `feature/web-stats`,
+`feature/web-budget` and `feature/web-bills` each own one screen. File ownership,
+tasks and commit rules are in `docs/WEB_TASKS.md`.
+
 ## General UI polish acceptance
 
 Basic feature flows are implemented; this branch owns Android presentation and

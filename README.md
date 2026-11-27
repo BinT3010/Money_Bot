@@ -7,6 +7,7 @@ Xem [hướng dẫn chạy và kiểm thử](MONEY_BOT/README.md).
 | Thư mục | Trạng thái |
 |---|---|
 | MONEY_BOT/android | Android Java được hỗ trợ |
+| MONEY_BOT/web | Client web PC (HTML/JS thuần), phục vụ tại /web/; xem docs/WEB_TASKS.md |
 | MONEY_BOT/backend/moneybot | Backend chính, một kho tài chính cho mỗi tài khoản |
 | MONEY_BOT/evaluation | Bộ đo theo mục tiêu của báo cáo |
 | FE | Android Kotlin/Compose tham khảo, không phải client đang được hỗ trợ |
