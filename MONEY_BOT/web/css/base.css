@@ -1,0 +1,65 @@
+/* Giao diện chung — CHỦ SỞ HỮU: Dũng (feature/web-foundation).
+   Màn hình dùng biến màu bên dưới; CSS riêng đặt trong css/screens/<tên>.css với tiền tố .screen-<tên>. */
+:root {
+  --bg: #f1f5f9; --surface: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
+  --brand: #0f766e; --brand-ink: #ffffff; --ok: #15803d; --warn: #b45309; --danger: #b91c1c;
+  --info: #1d4ed8; --radius: 12px; --gap: 16px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink); background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b1220; --surface: #111a2e; --ink: #e2e8f0; --muted: #94a3b8; --line: #1e293b;
+          --brand: #2dd4bf; --brand-ink: #042f2e; --ok: #4ade80; --warn: #fbbf24; --danger: #f87171; --info: #60a5fa; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 232px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--line);
+           padding: 20px 12px; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0; height: 100vh; }
+.sidebar[hidden] { display: none; }
+.brand { font-weight: 700; font-size: 20px; padding: 0 12px 12px; color: var(--brand); }
+#nav { display: flex; flex-direction: column; gap: 4px; }
+.nav-link { padding: 10px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+.nav-link:hover { background: var(--bg); }
+.nav-link.active { background: var(--brand); color: var(--brand-ink); }
+.sidebar-user { margin-top: auto; padding: 12px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.main { flex: 1; min-width: 0; padding: 24px 32px; max-width: 1200px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); margin-bottom: 12px; }
+.topbar h1 { margin: 0; font-size: 24px; }
+.banner { background: #fef3c7; color: #78350f; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
+.status { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; white-space: pre-line; background: var(--surface); border: 1px solid var(--line); }
+.status[hidden], .banner[hidden] { display: none; }
+.status-ok { border-color: var(--ok); color: var(--ok); }
+.status-warn { border-color: var(--warn); color: var(--warn); }
+.status-error { border-color: var(--danger); color: var(--danger); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: var(--gap); }
+.card h2 { margin: 0 0 12px; font-size: 18px; }
+.grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.muted { color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.field label { font-size: 14px; color: var(--muted); }
+input, select, textarea { font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line);
+                          background: var(--surface); color: var(--ink); }
+input:focus, select:focus, textarea:focus, .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.btn { font: inherit; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+       color: var(--brand); cursor: pointer; }
+.btn:hover { background: var(--bg); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.btn.danger { color: var(--danger); border-color: var(--danger); }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; min-width: 360px;
+          background: var(--surface); color: var(--ink); }
+.dialog::backdrop { background: rgba(15, 23, 42, .45); }
+.dialog h2 { margin-top: 0; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+@media (max-width: 760px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: auto; height: auto; position: static; border-right: 0; border-bottom: 1px solid var(--line); }
+  #nav { flex-direction: row; flex-wrap: wrap; }
+  .main { padding: 16px; }
+}

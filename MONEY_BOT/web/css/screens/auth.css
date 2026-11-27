@@ -1,0 +1,2 @@
+/* CSS màn hình đăng nhập + tài khoản: chỉ chủ nhánh feature/web-auth sửa. Selector bắt đầu bằng .screen-login hoặc .screen-account. */
+.screen-login { max-width: 420px; margin: 40px auto; }
