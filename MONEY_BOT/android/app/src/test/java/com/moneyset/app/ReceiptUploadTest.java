@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.Uri;
 import android.os.Looper;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.concurrent.TimeUnit;
@@ -72,10 +73,21 @@ public class ReceiptUploadTest {
         PendingRequestStore store = new PendingRequestStore(
             context.getSharedPreferences("moneybot", Context.MODE_PRIVATE), context);
         try (InputStream oversized = new InputStream() {
-            @Override public int read() { return 0; }
-            @Override public int read(byte[] buffer, int offset, int length) { return length; }
+            private int remaining = 10 * 1024 * 1024 + 1;
+            @Override public int read() {
+                if (remaining == 0) return -1;
+                remaining--;
+                return 0;
+            }
+            @Override public int read(byte[] buffer, int offset, int length) {
+                if (remaining == 0) return -1;
+                int count = Math.min(remaining, length);
+                remaining -= count;
+                return count;
+            }
         }) {
-            assertThrows(java.io.IOException.class, () -> store.saveReceipt(new JSONObject(), oversized));
+            IOException error = assertThrows(IOException.class, () -> store.saveReceipt(new JSONObject(), oversized));
+            assertEquals("Tệp tối đa 10 MB.", error.getMessage());
         }
         assertFalse(store.exists());
         assertFalse(new File(context.getFilesDir(), PendingRequestStore.RECEIPT_FILE).exists());

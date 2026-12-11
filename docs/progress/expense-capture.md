@@ -117,3 +117,63 @@ all four new bills-screen flows), debug build and lint. Independent reviewer
 approved that exact source against staging6eaf8c3, confirming the full staged bills
 workflow and queued-draft changes were retained. Current PR checks verify the
 published head; no staging/main push or emulator reinstall is part of reconciliation.
+
+## Android receipt OCR and memory measurements — 2026-12-11
+
+`feature/mobile-receipt-ocr` starts from staging `444f1e9`. In the expense chat,
+**Quét** opens the camera, image picker, or PDF picker. **Xem văn bản OCR** opens
+the recognized text with selection and a copy action while the draft is active.
+The Java app sends original image bytes to the existing FastAPI OCR service.
+Saving an expense still requires explicit confirmation.
+
+Android stages the selected content into a private file and sends the multipart
+request in fixed-length streaming mode. Preparation and transport each use an
+8 KiB buffer. Upload retry keeps the file and idempotency key across app restarts.
+The camera writes full-size JPEG output to a temporary file with a per-URI grant.
+See [Android camera intent](https://developer.android.com/reference/android/provider/MediaStore#ACTION_IMAGE_CAPTURE)
+and [HTTP streaming mode](https://developer.android.com/reference/java/net/HttpURLConnection#setFixedLengthStreamingMode(long)).
+
+### Emulator memory
+
+Measured the `com.moneyset.app` process on Android 15 (API 35, Google APIs x86_64,
+2,560 MiB guest RAM) against the same local backend and isolated test account.
+Compared the staging APK with the APK built from `3290a2a`, using the same synthetic
+4,000 × 4,608 JPEG (10,444,836 bytes) selected through the system picker. Each
+build had a small-fixture warmup and three large-image runs, with a fresh app
+process and a cleared draft for each run. The OCR result returned 45,000 VND,
+2026-12-11 and CAFE AN in all six large-image runs.
+
+Sampled `adb shell dumpsys meminfo -s <pid>` immediately before file selection
+and 53–55 times in the following four seconds. Values are medians across runs.
+PSS is proportional set size, which counts each process's share of shared pages.
+The figures cover the Android app process.
+
+| Measurement | Staging | Streaming build |
+| --- | ---: | ---: |
+| PSS before file selection | 38.11 MiB | 41.21 MiB |
+| Peak sampled PSS (range) | 83.60 MiB (79.76–87.60) | 47.62 MiB (47.39–47.63) |
+| PSS increase from pre-selection to peak | 45.55 MiB | 6.40 MiB |
+| Java heap PSS increase from pre-selection to peak | 40.21 MiB | 1.05 MiB |
+| Peak sampled RSS | 182.86 MiB | 146.92 MiB |
+| File selection to draft observed through the API | 1.89 s | 2.11 s |
+
+Peak PSS fell 43%, and the PSS increase during the sampled window fell 86%.
+The timings describe these runs on this host and include the existing backend OCR.
+The test covers one near-limit image and one smaller image on a single emulator.
+
+### Verification
+
+On the API 35 emulator, captured a synthetic receipt through the Android camera
+using its image-file feed. The draft correctly showed CAFE AN, 45,000 VND and
+2026-12-11. The OCR text remained available after rotating the emulator. The
+account had zero expenses before confirmation and one 45,000 VND expense
+afterward. Canceling a camera capture returned to chat, and canceling the gallery
+and scanned-PDF drafts produced zero saved expenses. The app displayed the
+10 MiB limit when a JPEG exceeded the limit by one byte. The draft and pending
+upload were both absent after rejection.
+
+`python MONEY_BOT/scripts/verify.py --out <output-directory>` passed 210 Python
+tests, 81 strict evaluation cases, 27 Java tests, the debug APK build, and lint
+(zero errors, 22 warnings). The Java upload tests exercise the camera content URI,
+byte-identical multipart retry with the same key, and an over-limit stream that
+leaves no partial pending request.
