@@ -5,18 +5,18 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.*;
 import org.json.JSONObject;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.time.YearMonth;
 
 /** Giao diện Java native kế thừa các luồng Chat/Stats/Budget/Bills của FE Kotlin.
  * Activity chỉ thu thập input, hiển thị output. API Python quyết định nghiệp vụ.
  */
 public class MainActivity extends Activity {
+    private static final String EXPENSE_TAB = "Thêm khoản chi";
     ApiClient api;
+    ReceiptCapture receipts;
     LinearLayout root, content;
     TextView status;
-    String tab = "Thêm khoản chi", month = YearMonth.now().toString();
+    String tab = EXPENSE_TAB, month = YearMonth.now().toString();
     JSONObject chat;
     final String[] categories = {"food", "shopping", "transport", "utilities", "entertainment", "other"};
     final String[] labels = {"Ăn uống", "Tiêu dùng/Mua sắm", "Đi lại", "Hóa đơn tiện ích", "Giải trí", "Khác"};
@@ -24,12 +24,19 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
-        api = new ApiClient(this);
-        if (saved != null) { tab = saved.getString("tab", "Thêm khoản chi"); if(tab.equals("Chat"))tab="Thêm khoản chi"; month = saved.getString("month", month); }
+        receipts = (ReceiptCapture) getLastNonConfigurationInstance();
+        if (receipts == null) receipts = new ReceiptCapture(saved);
+        api = receipts.attach(this);
+        if (saved != null) { tab = saved.getString("tab", EXPENSE_TAB); if(tab.equals("Chat"))tab=EXPENSE_TAB; month = saved.getString("month", month); }
         if (api.token().isEmpty()) login(); else shell();
     }
     @Override protected void onSaveInstanceState(Bundle out) {
-        out.putString("tab", tab); out.putString("month", month); super.onSaveInstanceState(out);
+        out.putString("tab", tab); out.putString("month", month); receipts.save(out); super.onSaveInstanceState(out);
+    }
+    @Override public Object onRetainNonConfigurationInstance() { return receipts; }
+    @Override protected void onDestroy() {
+        receipts.detach(this);
+        super.onDestroy();
     }
     int dp(int value) { return UiHelpers.dp(this, value); }
     void run(Action action) { UiHelpers.run(this, action); }
@@ -47,8 +54,27 @@ public class MainActivity extends Activity {
     void error(String message) { UiHelpers.error(this, message); }
     void login() { AuthScreen.login(this); }
     void shell() {
+        buildShell();
+        if (!receipts.resume()) load();
+    }
+    private void buildShell() {
         baseScreen();
-        scroll(); UiHelpers.navigation(this); load();
+        scroll(); UiHelpers.navigation(this);
+    }
+    void refresh() {
+        if (!api.pending()) { load(); return; }
+        if (api.pendingReceipt()) receipts.retry();
+        else api.retry(result -> load(), this::error);
+    }
+    void renderReceipt(JSONObject state) throws Exception {
+        if (!EXPENSE_TAB.equals(tab)) {
+            tab = EXPENSE_TAB;
+            buildShell();
+        }
+        renderChat(state);
+        UiHelpers.warningStatus(this, state.optString("ocr_text").trim().isEmpty()
+            ? "Không đọc được văn bản. Hãy thử ảnh rõ hơn."
+            : state.optString("ocr_note", "Kiểm tra kết quả OCR trước khi lưu."));
     }
     void load() {
         if(api.isBusy()) { error("Đang xử lý, vui lòng chờ."); return; }
@@ -76,16 +102,7 @@ public class MainActivity extends Activity {
             if(words!=null&&!words.isEmpty())run(()->chatAction(new JSONObject().put("action","send").put("text",words.get(0))));
             return;
         }
-        if(request!=101||result!=RESULT_OK||data==null||data.getData()==null)return;
-        UiHelpers.status(this, "Đang đọc hóa đơn…");
-        new Thread(()->{
-            try(InputStream in=getContentResolver().openInputStream(data.getData()); ByteArrayOutputStream out=new ByteArrayOutputStream()){
-                byte[] b=new byte[8192]; int n;
-                while((n=in.read(b))!=-1){out.write(b,0,n);if(out.size()>10*1024*1024)throw new Exception("Tệp tối đa 10 MB.");}
-                byte[] bytes=out.toByteArray();
-                runOnUiThread(()->api.upload(bytes,r->{tab="Thêm khoản chi";renderChat((JSONObject)r);UiHelpers.warningStatus(this, "Kiểm tra kết quả OCR trước khi lưu.");},this::error));
-            }catch(Exception e){runOnUiThread(()->error(e.getMessage()));}
-        }).start();
+        receipts.receive(request, result, data);
     }
     void showAlerts(JSONObject overview) throws Exception { UiHelpers.showAlerts(this, overview); }
     void stats() { StatsScreen.stats(this); }

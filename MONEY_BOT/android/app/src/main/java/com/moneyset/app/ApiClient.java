@@ -2,6 +2,7 @@ package com.moneyset.app;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import org.json.JSONObject;
 import java.io.*;
 import java.net.URL;
@@ -30,6 +31,10 @@ public final class ApiClient {
     public String token() { return session.token(); }
     public String email() { return session.email(); }
     public boolean pending() { return requests.exists(); }
+    boolean pendingReceipt() {
+        try { return requests.read().optBoolean("upload"); }
+        catch (Exception e) { return false; }
+    }
     public boolean isBusy() { return transport.busy; }
     public void base(String value) throws Exception {
         if (pending()) throw new Exception("Cần kiểm tra kết quả yêu cầu đang chờ trước khi đổi máy chủ.");
@@ -57,15 +62,26 @@ public final class ApiClient {
     }
 
     public void upload(byte[] data, Success ok, Failure error) {
+        upload(() -> new ByteArrayInputStream(data), ok, error);
+    }
+
+    void uploadReceipt(Uri uri, Success ok, Failure error) {
+        upload(() -> context.getContentResolver().openInputStream(uri), ok, error);
+    }
+
+    private interface ReceiptSource { InputStream open() throws IOException; }
+
+    private void upload(ReceiptSource source, Success ok, Failure error) {
         if (transport.busy || pending()) { error.accept("Hãy hoàn tất yêu cầu đang chờ trước."); return; }
-        try {
-            File file = new File(context.getFilesDir(), "pending-receipt.bin");
-            try (FileOutputStream out = new FileOutputStream(file)) { out.write(data); }
+        String owner = email();
+        transport.execute(() -> {
             JSONObject request = new JSONObject().put("method", "POST").put("path", "/chat/android/receipt")
-                .put("upload", true).put("owner", email()).put("key", UUID.randomUUID().toString());
-            requests.save(request);
-            transport.execute(request, true, ok, error);
-        } catch (Exception e) { error.accept("Không lưu được tệp để gửi: " + e.getMessage()); }
+                .put("upload", true).put("owner", owner).put("key", UUID.randomUUID().toString());
+            try (InputStream in = source.open()) {
+                requests.saveReceipt(request, in);
+            }
+            return request;
+        }, true, ok, error);
     }
 
     public void retry(Success ok, Failure error) {
@@ -76,7 +92,7 @@ public final class ApiClient {
         } catch (Exception e) { error.accept(e.getMessage()); }
     }
 
-    void clearPending() {
-        requests.clear();
+    void clearPending(String key) throws Exception {
+        requests.clear(key);
     }
 }

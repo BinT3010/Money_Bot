@@ -81,7 +81,7 @@ final class UiHelpers {
         Button refresh=new Button(host);refresh.setText("Làm mới");refresh.setTextSize(12);refresh.setTextColor(BRAND);refresh.setAllCaps(false);
         refresh.setContentDescription("Kiểm tra yêu cầu đang chờ hoặc làm mới");refresh.setBackground(shape(host,SURFACE,Color.rgb(226,232,240),13));
         header.addView(refresh,new LinearLayout.LayoutParams(host.dp(76),host.dp(44)));
-        refresh.setOnClickListener(v->{if(host.api.pending())host.api.retry(result->host.load(),host::error);else host.load();});
+        refresh.setOnClickListener(v -> host.refresh());
         host.status = text(host, host.root, "", 13); status(host, "");
     }
     private static String pageTitle(String tab) {

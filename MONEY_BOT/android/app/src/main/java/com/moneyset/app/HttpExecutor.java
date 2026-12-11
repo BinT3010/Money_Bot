@@ -9,6 +9,7 @@ import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -21,10 +22,14 @@ final class HttpExecutor {
     volatile boolean busy;
     HttpExecutor(ApiClient client, Context context) { this.client = client; this.context = context; }
     void execute(JSONObject request, boolean durable, ApiClient.Success ok, ApiClient.Failure error) {
+        execute(() -> request, durable, ok, error);
+    }
+    void execute(Callable<JSONObject> prepare, boolean durable, ApiClient.Success ok, ApiClient.Failure error) {
         busy = true;
         executor.execute(() -> {
             HttpURLConnection connection = null;
             try {
+                JSONObject request = prepare.call();
                 connection = (HttpURLConnection) new URL(client.base() + request.getString("path")).openConnection();
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(request.optBoolean("upload") ? 180000 : 30000);
@@ -34,13 +39,18 @@ final class HttpExecutor {
                 if (!client.token().isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + client.token());
                 if (request.optBoolean("upload")) {
                     String boundary = "MoneyBot" + request.getString("key");
+                    byte[] header = ("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"receipt\"\r\nContent-Type: application/octet-stream\r\n\r\n").getBytes(StandardCharsets.UTF_8);
+                    byte[] footer = ("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8);
+                    File receipt = new File(context.getFilesDir(), PendingRequestStore.RECEIPT_FILE);
                     connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
                     connection.setDoOutput(true);
-                    try (OutputStream out = connection.getOutputStream(); InputStream in = new FileInputStream(new File(context.getFilesDir(), "pending-receipt.bin"))) {
-                        out.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"receipt\"\r\nContent-Type: application/octet-stream\r\n\r\n").getBytes(StandardCharsets.UTF_8));
-                        byte[] buffer = new byte[8192]; int n;
-                        while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
-                        out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+                    connection.setFixedLengthStreamingMode(header.length + receipt.length() + footer.length);
+                    try (InputStream in = new FileInputStream(receipt); OutputStream out = connection.getOutputStream()) {
+                        out.write(header);
+                        byte[] buffer = new byte[8192];
+                        int count;
+                        while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                        out.write(footer);
                     }
                 } else if (!request.isNull("body")) {
                     byte[] data = request.getJSONObject("body").toString().getBytes(StandardCharsets.UTF_8);
@@ -57,14 +67,14 @@ final class HttpExecutor {
                 }
                 if (status >= 400) {
                     // 4xx có kết quả từ chối rõ ràng. 5xx/mất mạng giữ key để thử lại.
-                    if (durable && status < 500 && status != 401) client.clearPending();
+                    if (durable && status < 500 && status != 401) client.clearPending(request.getString("key"));
                     if (status == 401) client.clearLogin();
                     String message = "HTTP " + status;
                     try { message = new JSONObject(text).optString("message", message); } catch (Exception ignored) { }
                     throw new IOException(message);
                 }
                 Object result = new JSONTokener(text).nextValue();
-                if (durable) client.clearPending();
+                if (durable) client.clearPending(request.getString("key"));
                 main.post(() -> {
                     busy = false;
                     try { ok.accept(result); } catch (Exception e) { error.accept("Không đọc được kết quả: " + e.getMessage()); }
