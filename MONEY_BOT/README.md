@@ -27,6 +27,37 @@ Lần đầu trên máy khác:
 2. Chạy `powershell -ExecutionPolicy Bypass -File .\scripts\SETUP.ps1`.
 3. Chạy `START.ps1` như trên. Internet cần cho cài thư viện; Chat/phân loại/OCR sau cài chạy cục bộ, không cần khóa API AI.
 
+### Demo nhiều máy Android trên Wi-Fi
+
+Cài [MoneyBot-debug.apk](dist/MoneyBot-debug.apk) trên điện thoại Android 8 trở
+lên. Điện thoại và máy chủ cần cùng mạng Wi-Fi hoặc LAN. Trên màn hình đăng
+nhập, đặt **Địa chỉ API** thành `http://<IP-máy-chủ>:8080/api`. APK demo được
+điền sẵn `http://192.168.1.146:8080/api` cho máy chủ trình diễn hiện tại. Nếu IP
+thay đổi, sửa ô này trước khi tạo tài khoản thử.
+
+Để tự chạy máy chủ demo, mở thư mục `MONEY_BOT` và dùng môi trường Python 3.12
+đã cài `backend/requirements.txt`. Ví dụ, nếu IP LAN của máy chạy là
+`192.168.1.146`:
+
+```sh
+python scripts/DEMO.py --host 192.168.1.146 --port 8080
+```
+
+Công cụ lưu tài khoản và khoản chi thử trong `~/.moneybot-demo` theo mặc định.
+Máy chủ demo dùng HTTP trên mạng riêng. Dùng tài khoản thử và hóa đơn giả lập.
+Kiểm tra kết nối bằng cách mở `http://<IP-máy-chủ>:8080/api/health` trên điện thoại.
+
+Để build APK cho một máy chủ khác, chạy lệnh sau trong `MONEY_BOT/android` với
+JDK và SDK theo phần build. Bỏ tham số `moneybotApiBase` để dùng địa chỉ mặc định
+của emulator.
+
+```sh
+sh gradlew assembleDebug -PmoneybotApiBase=http://192.168.1.146:8080/api
+```
+
+APK nằm ở `app/build/outputs/apk/debug/app-debug.apk`. Cài APK, tạo một tài khoản
+thử, bấm **Quét** và chọn ảnh hóa đơn giả lập trong [examples](examples).
+
 ## Dùng các chức năng
 
 | Màn hình | Cách sử dụng |

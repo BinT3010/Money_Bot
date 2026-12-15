@@ -195,3 +195,15 @@ Live verification used `https://api-fit.hcmus.edu.vn/v1/chat/completions` and
 identifies itself as Money Bot. The connection check and synthetic mixed receipt
 passed, returning Food for bread and Shopping for dishwashing liquid. The key
 file stayed outside Git and only synthetic text was submitted for verification.
+
+## Android demo on Wi-Fi — 2026-12-15
+
+`MONEY_BOT/scripts/DEMO.py` launches the FastAPI service with a separate data
+directory. It binds to loopback by default. On the demo host it runs as a user
+service bound to the Wi-Fi address, with port 8080 allowed from the local subnet.
+
+The debug APK in `MONEY_BOT/dist` uses that LAN address as its initial API URL.
+The login screen lets users change it, and Gradle's `moneybotApiBase` property
+sets the initial address for other builds. The signed APK installed on the
+Android 15 emulator, where a fresh profile showed the LAN URL and the emulator
+received HTTP 200 from the demo API health endpoint.
