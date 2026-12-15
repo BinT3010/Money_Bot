@@ -7,6 +7,8 @@ import org.json.JSONObject;
 import java.io.*;
 import java.net.URL;
 import java.util.UUID;
+import java.net.HttpURLConnection;
+import javax.net.ssl.HttpsURLConnection;
 
 /** HTTP client duy nhất. Không chứa logic tiền, phân loại hay kho tài chính riêng.
  * Lưu request đang chờ TRƯỚC khi gửi; retry dùng nguyên key/body kể cả mở lại app.
@@ -40,7 +42,25 @@ public final class ApiClient {
         if (pending()) throw new Exception("Cần kiểm tra kết quả yêu cầu đang chờ trước khi đổi máy chủ.");
         URL url = new URL(value);
         if (!url.getProtocol().equals("http") && !url.getProtocol().equals("https")) throw new Exception("Địa chỉ phải bắt đầu bằng http:// hoặc https://");
-        prefs.edit().putString("base", value.replaceAll("/+$", "")).remove("token").remove("email").commit();
+        prefs.edit().putString("base", value.replaceAll("/+$", "")).remove("token").remove("email")
+            .remove("demoKey").remove("demoCa").commit();
+    }
+    void configure(DemoConfig config) throws IOException {
+        SharedPreferences.Editor editor = prefs.edit().putString("base", config.base)
+            .putString("demoKey", config.accessKey).putString("demoCa", config.ca);
+        if (!base().equals(config.base) || !session.demoCa().equals(config.ca)) editor.remove("token").remove("email");
+        if (!editor.commit()) throw new IOException("Không lưu được cấu hình máy chủ.");
+    }
+    HttpURLConnection connect(String path) throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) new URL(base() + path).openConnection();
+        if (connection instanceof HttpsURLConnection) {
+            HttpsURLConnection https = (HttpsURLConnection) connection;
+            if (!session.demoCa().isEmpty()) https.setSSLSocketFactory(DemoConfig.trust(session.demoCa()));
+            if ("/receipt/items".equals(path) && !session.demoKey().isEmpty()) {
+                https.setRequestProperty("X-MoneyBot-Demo-Key", session.demoKey());
+            }
+        }
+        return connection;
     }
     public void login(JSONObject value) throws Exception {
         if (pending() && !requests.read().optString("owner").equals(value.getString("email")))
@@ -51,6 +71,18 @@ public final class ApiClient {
 
     public void call(String method, String path, JSONObject body, Success ok, Failure error) {
         boolean mutation = !method.equals("GET") && !path.startsWith("/auth/");
+        call(method, path, body, mutation, ok, error);
+    }
+
+    void classifyReceiptText(String text, Success ok, Failure error) {
+        try {
+            call("POST", "/receipt/items", new JSONObject().put("text", text), false, ok, error);
+        } catch (Exception e) {
+            error.accept(e.getMessage());
+        }
+    }
+
+    private void call(String method, String path, JSONObject body, boolean mutation, Success ok, Failure error) {
         if (transport.busy) { error.accept("Đang xử lý yêu cầu trước, vui lòng chờ."); return; }
         if (mutation && pending()) { error.accept("Có yêu cầu chưa rõ kết quả. Bấm Kiểm tra yêu cầu đang chờ."); return; }
         try {

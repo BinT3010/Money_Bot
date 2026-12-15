@@ -9,14 +9,14 @@ final class AuthScreen {
     static void login(MainActivity host) {
         host.tab = "Login"; host.baseScreen(); host.scroll();
         host.text(host.content, "Đăng nhập để dùng dữ liệu riêng của bạn", 19);
-        EditText server = host.input(host.content, "Địa chỉ API", host.api.base(), false);
-        host.text(host.content, "Emulator: http://10.0.2.2:8080/api\nMáy thật: dùng IP LAN của máy chạy Python.", 14);
+        host.button(host.content, "Mở tệp cấu hình", () -> DemoConfig.choose(host));
+        if (!host.api.base().isEmpty()) host.text(host.content, host.api.base(), 14);
         EditText email = host.input(host.content, "Email", "", false);
         EditText password = host.input(host.content, "Mật khẩu", "", false);
         password.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         for (String operation : new String[]{"login", "register"}) {
             host.button(host.content, operation.equals("login") ? "Đăng nhập" : "Tạo tài khoản", () -> {
-                if (!host.value(server).equals(host.api.base())) host.api.base(host.value(server));
+                if (host.api.base().isEmpty()) throw new Exception("Mở tệp cấu hình trước khi tiếp tục.");
                 UiHelpers.status(host, "Đang kết nối…");
                 host.api.call("POST", "/auth/" + operation, new JSONObject().put("email", host.value(email)).put("password", host.value(password)),
                     result -> { host.api.login((JSONObject) result); host.tab = "Thêm khoản chi"; host.shell(); }, host::error);
@@ -25,6 +25,7 @@ final class AuthScreen {
     }
     static void account(MainActivity host) {
         host.text(host.content,host.api.email(),20);host.text(host.content,host.api.base(),14);
+        host.button(host.content, "Mở tệp cấu hình", () -> DemoConfig.choose(host));
         host.button(host.content,"Đổi mật khẩu",()->{
             LinearLayout box=host.column();EditText old=host.input(box,"Mật khẩu hiện tại","",false),next=host.input(box,"Mật khẩu mới","",false);
             old.setInputType(129);next.setInputType(129);

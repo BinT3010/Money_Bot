@@ -7,7 +7,6 @@ import org.json.JSONObject;
 import org.json.JSONTokener;
 import java.io.*;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -30,7 +29,8 @@ final class HttpExecutor {
             HttpURLConnection connection = null;
             try {
                 JSONObject request = prepare.call();
-                connection = (HttpURLConnection) new URL(client.base() + request.getString("path")).openConnection();
+                connection = client.connect(request.getString("path"));
+                connection.setInstanceFollowRedirects(false);
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(request.optBoolean("upload") ? 180000 : 30000);
                 connection.setRequestMethod(request.getString("method"));
@@ -64,6 +64,9 @@ final class HttpExecutor {
                 try (InputStream in = stream; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                     if (in != null) { byte[] b = new byte[8192]; int n; while ((n = in.read(b)) != -1) out.write(b, 0, n); }
                     text = out.toString("UTF-8");
+                }
+                if (status >= 300 && status < 400) {
+                    throw new IOException("Máy chủ chuyển hướng yêu cầu. Hãy kiểm tra tệp cấu hình.");
                 }
                 if (status >= 400) {
                     // 4xx có kết quả từ chối rõ ràng. 5xx/mất mạng giữ key để thử lại.

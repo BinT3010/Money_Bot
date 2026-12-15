@@ -1,22 +1,13 @@
 plugins { id 'com.android.application' }
-
-def apiBase = providers.gradleProperty('moneybotApiBase').getOrElse('http://10.0.2.2:8080/api')
-def apiUri = new URI(apiBase)
-if (!(apiUri.scheme in ['http', 'https']) || !apiUri.host || apiUri.userInfo || apiUri.query || apiUri.fragment) {
-    throw new GradleException('moneybotApiBase must be an HTTP or HTTPS API URL without credentials.')
-}
-
 android {
     namespace 'com.moneyset.app'
     compileSdk 35
-    buildFeatures { buildConfig = true }
     defaultConfig {
         applicationId 'com.moneyset.app'
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName '2.0.0'
-        buildConfigField 'String', 'DEFAULT_API_BASE', groovy.json.JsonOutput.toJson(apiBase)
+        versionCode 3
+        versionName '2.1.0'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     testOptions { unitTests.includeAndroidResources = true }

@@ -1,9 +1,12 @@
+import hashlib
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 
 import pytest
+from fastapi.testclient import TestClient
 
+from moneybot.app import create_app
 from moneybot.llm import ChatCompletions, configured_chat_settings
 from moneybot.receipt_ai import suggest_items
 
@@ -93,3 +96,46 @@ def test_receipt_suggestions_reject_unverifiable_fields(fake_gateway, item):
     replies.append((200, _completion({"items": [item]})))
     with pytest.raises(ValueError):
         suggest_items("BÁNH MÌ 25.000\nTAM TINH 25.000", ChatCompletions(url, "mock-school-model", ""))
+
+
+def test_receipt_text_endpoint_forwards_text_without_changing_finances(tmp_path, monkeypatch, fake_gateway):
+    url, requests, replies = fake_gateway
+    key_file = tmp_path / "llm-key"
+    key_file.write_text("fake-endpoint-key\n", encoding="ascii")
+    monkeypatch.setenv("MONEY_CHAT_AI_URL", url)
+    monkeypatch.setenv("MONEY_CHAT_AI_MODEL", "mock-school-model")
+    monkeypatch.setenv("MONEY_CHAT_AI_KEY_FILE", str(key_file))
+    item = {"name": "BÁNH MÌ", "source_lines": [1], "amount_text": "25.000", "category_id": "food"}
+    replies.extend([(200, _completion({"items": [item]})), (429, {"error": "fake-endpoint-key"})])
+    client = TestClient(create_app(tmp_path / "data"))
+    payload = {"text": "BÁNH MÌ 25.000\nTỔNG CỘNG 25.000"}
+    assert client.post("/api/receipt/items", json=payload).status_code == 401
+    auth = client.post("/api/auth/register", json={"email": "receipt@example.test", "password": "example123"})
+    headers = {"Authorization": "Bearer " + auth.json()["token"]}
+    credential_file = tmp_path / "demo-access.sha256"
+    credential_file.write_text(hashlib.sha256(b"mock-demo-key").hexdigest(), encoding="ascii")
+    monkeypatch.setenv("MONEYBOT_RECEIPT_ACCESS_HASH_FILE", str(credential_file))
+    assert client.post("/api/receipt/items", headers=headers, json=payload).status_code == 403
+    assert client.post("/api/receipt/items", headers={**headers, "X-MoneyBot-Demo-Key": "wrong"},
+                       json=payload).status_code == 403
+    headers["X-MoneyBot-Demo-Key"] = "mock-demo-key"
+    assert client.post("/api/receipt/items", headers=headers, json={"text": " "}).status_code == 400
+    assert client.post("/api/receipt/items", headers=headers, json={"text": "x" * 12001}).status_code == 422
+    assert not requests
+
+    before = client.get("/api/chat/android", headers=headers).json()
+    result = client.post("/api/receipt/items", headers=headers, json=payload)
+    assert result.status_code == 200
+    assert result.json() == {"items": [item]}
+    assert requests[0][1] == "Bearer fake-endpoint-key"
+    assert "mock-demo-key" not in json.dumps(requests[0][3])
+    assert list(json.loads(requests[0][3]["messages"][1]["content"]).values()) == payload["text"].splitlines()
+    assert client.get("/api/chat/android", headers=headers).json() == before
+
+    failure = client.post("/api/receipt/items", headers=headers, json=payload)
+    assert failure.status_code == 502
+    assert "fake-endpoint-key" not in failure.text
+    monkeypatch.delenv("MONEY_CHAT_AI_URL")
+    assert client.post("/api/receipt/items", headers=headers, json=payload).status_code == 503
+    credential_file.write_text(hashlib.sha256(b"rotated").hexdigest(), encoding="ascii")
+    assert client.post("/api/receipt/items", headers=headers, json=payload).status_code == 403

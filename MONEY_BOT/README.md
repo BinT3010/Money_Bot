@@ -15,8 +15,8 @@ Giữ terminal chạy. Kiểm tra `http://127.0.0.1:8080/api/health`; tài liệ
 
 **Mở app Android:** cài `dist/MoneyBot-debug.apk` lên máy Android 8 trở lên hoặc emulator. Đây là APK debug phục vụ chạy thử, không phải bản phát hành Play Store.
 
-- Emulator Android Studio: địa chỉ API `http://10.0.2.2:8080/api`.
-- Điện thoại thật: cùng mạng LAN với máy tính; chạy `ipconfig` lấy IPv4 của Wi-Fi/Ethernet rồi nhập `http://IP_MAY_TINH:8080/api`. Nếu Windows Firewall hỏi, chỉ cho phép trên mạng riêng bạn tin cậy. Không dùng địa chỉ 127.0.0.1 trên điện thoại để gọi máy tính.
+- Emulator Android Studio: tạo tệp văn bản với nội dung `{"api_base":"http://10.0.2.2:8080/api"}`, sao chép vào emulator và chọn **Mở tệp cấu hình**.
+- Điện thoại thật: dùng tệp cấu hình HTTPS do người vận hành cung cấp như mô tả ở phần demo.
 - Bấm **Tạo tài khoản**, nhập email và mật khẩu có chữ/số, tối thiểu 8 ký tự. Không có tài khoản/mật khẩu demo cài sẵn, không cần email xác minh.
 - Nhập `ăn trưa 45k` → kiểm tra bản nháp → **Xác nhận lưu** → tab **Thống kê**.
 - Gửi cùng yêu cầu hai lần hoặc mở lại app: hệ thống dùng khóa chống lặp; nếu mất mạng bấm **Kiểm tra yêu cầu đang chờ**. Không xóa dữ liệu app khi còn yêu cầu chưa rõ kết quả.
@@ -30,33 +30,45 @@ Lần đầu trên máy khác:
 ### Demo nhiều máy Android trên Wi-Fi
 
 Cài [MoneyBot-debug.apk](dist/MoneyBot-debug.apk) trên điện thoại Android 8 trở
-lên. Điện thoại và máy chủ cần cùng mạng Wi-Fi hoặc LAN. Trên màn hình đăng
-nhập, đặt **Địa chỉ API** thành `http://<IP-máy-chủ>:8080/api`. APK demo được
-điền sẵn `http://192.168.1.146:8080/api` cho máy chủ trình diễn hiện tại. Nếu IP
-thay đổi, sửa ô này trước khi tạo tài khoản thử.
+lên. Điện thoại và máy chủ cần cùng mạng Wi-Fi hoặc LAN. Chọn **Mở tệp cấu hình**
+trong app, chọn tệp `moneybot-setup.txt` do người vận hành gửi riêng và tạo tài
+khoản thử. Trên tài khoản đã đăng nhập, có thể cập nhật tệp trong màn hình
+**Tài khoản**.
 
-Để tự chạy máy chủ demo, mở thư mục `MONEY_BOT` và dùng môi trường Python 3.12
-đã cài `backend/requirements.txt`. Ví dụ, nếu IP LAN của máy chạy là
-`192.168.1.146`:
+Bấm **Quét → Dán văn bản hóa đơn** để gửi văn bản. Sau khi quét ảnh, nút
+**Phân loại từng món bằng AI** mở văn bản OCR cho bạn xem và sửa trước khi gửi.
+Máy chủ gửi phần văn bản đã chọn đến mô hình của trường. App hiển thị món hàng,
+danh mục và số tiền in trên hóa đơn để đối chiếu. Kết quả là gợi ý. Luồng lưu
+khoản chi vẫn yêu cầu xác nhận.
 
-```sh
-python scripts/DEMO.py --host 192.168.1.146 --port 8080
-```
+#### Cấu hình máy chủ
 
-Công cụ lưu tài khoản và khoản chi thử trong `~/.moneybot-demo` theo mặc định.
-Máy chủ demo dùng HTTP trên mạng riêng. Dùng tài khoản thử và hóa đơn giả lập.
-Kiểm tra kết nối bằng cách mở `http://<IP-máy-chủ>:8080/api/health` trên điện thoại.
-
-Để build APK cho một máy chủ khác, chạy lệnh sau trong `MONEY_BOT/android` với
-JDK và SDK theo phần build. Bỏ tham số `moneybotApiBase` để dùng địa chỉ mặc định
-của emulator.
+Trong thư mục `MONEY_BOT`, dùng Python 3.12 đã cài `backend/requirements.txt`.
+Địa chỉ HTTPS trong tệp của điện thoại cần khớp với chứng chỉ máy chủ. Ví dụ,
+để chạy máy chủ HTTPS trong VM phía sau cổng chuyển tiếp LAN:
 
 ```sh
-sh gradlew assembleDebug -PmoneybotApiBase=http://192.168.1.146:8080/api
+python scripts/DEMO.py --host 0.0.0.0 --port 8080 --tls-cert /path/to/server.pem --tls-key /path/to/server.key
 ```
 
-APK nằm ở `app/build/outputs/apk/debug/app-debug.apk`. Cài APK, tạo một tài khoản
-thử, bấm **Quét** và chọn ảnh hóa đơn giả lập trong [examples](examples).
+Công cụ lưu dữ liệu thử trong `~/.moneybot-demo` theo mặc định. Cấu hình
+`MONEY_CHAT_AI_URL` và `MONEY_CHAT_AI_MODEL` trên máy chủ. Đặt
+`MONEY_CHAT_AI_KEY_FILE` thành đường dẫn tới tệp khóa có quyền đọc hạn chế,
+chẳng hạn tệp do `LoadCredential=` của systemd cấp cho tiến trình.
+
+Tệp `moneybot-setup.txt` của điện thoại là JSON với `api_base` chứa URL HTTPS
+kết thúc bằng `/api`. Với CA riêng cho demo, `ca_der` là chứng chỉ CA ở dạng
+DER mã hóa Base64. Khi dùng chứng chỉ do CA công cộng ký, có thể bỏ trường đó.
+`demo_key` là mã riêng cho tính năng AI. Đặt
+`MONEYBOT_RECEIPT_ACCESS_HASH_FILE` thành đường dẫn tới tệp chỉ chứa SHA-256
+của mã này dưới dạng hex. Để thu hồi mã cũ, thay hash và gửi tệp cấu hình mới.
+Nếu dùng `LoadCredential=` để cấp tệp hash, khởi động lại dịch vụ sau khi thay.
+Dùng kênh chia sẻ riêng để gửi tệp cấu hình. Lưu khóa của trường và khóa riêng
+của chứng chỉ trên hệ thống vận hành.
+
+Build bằng `sh gradlew assembleDebug` trong `MONEY_BOT/android`. APK ở
+`app/build/outputs/apk/debug/app-debug.apk`. Dùng tài khoản thử và hóa đơn
+giả lập trong [examples](examples).
 
 ## Dùng các chức năng
 

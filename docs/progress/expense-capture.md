@@ -207,3 +207,21 @@ The login screen lets users change it, and Gradle's `moneybotApiBase` property
 sets the initial address for other builds. The signed APK installed on the
 Android 15 emulator, where a fresh profile showed the LAN URL and the emulator
 received HTTP 200 from the demo API health endpoint.
+
+## School LLM item suggestions in the Android demo — 2026-12-15
+
+The APK can classify pasted receipt text or editable OCR text. The authenticated
+API forwards only that text to the configured school model and returns reviewed
+line evidence for its suggestions. Calling it leaves the expense draft and
+financial history intact. The existing confirmation still owns financial writes.
+
+The updated APK imports its server settings and optional CA from a text file.
+The demo runs in a KVM guest with HTTPS, separate data and school credentials
+injected using systemd. A separate demo key controls access to the classification
+endpoint when its SHA-256 hash file is configured. The APK and repository ship
+without either credential or a preconfigured server address.
+
+The live guest API classified synthetic bread and dishwashing liquid as Food
+and Shopping. The test rejected both missing and incorrect demo keys, verified
+the private CA requirement, and compared the chat and financial state before
+and after classification.

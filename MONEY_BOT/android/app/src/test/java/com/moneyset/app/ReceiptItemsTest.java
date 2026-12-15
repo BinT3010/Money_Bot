@@ -1,0 +1,65 @@
+package com.moneyset.app;
+
+import android.content.Context;
+import android.os.Looper;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.MockWebServer;
+import okhttp3.mockwebserver.RecordedRequest;
+import org.json.JSONObject;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import static org.junit.Assert.*;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28)
+public class ReceiptItemsTest {
+    @Test public void importedConfigurationRejectsDemoCredentialsOverHttp() throws Exception {
+        JSONObject config = new JSONObject().put("api_base", "https://demo.example/api/")
+            .put("demo_key", "abcdefghijklmnopqrstuvwxyz123456");
+        DemoConfig parsed = parse(config);
+        assertEquals("https://demo.example/api", parsed.base);
+        assertThrows(IOException.class, () -> parse(config.put("api_base", "http://demo.example/api")));
+        assertThrows(IOException.class, () -> parse(config.put("api_base", "https://user@demo.example/api")));
+    }
+
+    @Test public void itemSuggestionsSendOnlyTextAndDoNotQueueFailedResults() throws Exception {
+        Context context = RuntimeEnvironment.getApplication();
+        ApiClient client = new ApiClient(context);
+        assertEquals("", client.base());
+        try (MockWebServer server = new MockWebServer()) {
+            server.enqueue(new MockResponse().setResponseCode(502).setBody("{\"message\":\"Try again\"}"));
+            client.configure(parse(new JSONObject().put("api_base", server.url("/api").toString())));
+            client.login(new JSONObject().put("token", "test-session").put("email", "demo@example.test"));
+            AtomicReference<Object> outcome = new AtomicReference<>();
+            String text = "BÁNH MÌ 25.000\nTỔNG CỘNG 25.000";
+            client.classifyReceiptText(text, outcome::set, outcome::set);
+            RecordedRequest request = server.takeRequest(3, TimeUnit.SECONDS);
+            assertNotNull(request);
+            assertEquals("/api/receipt/items", request.getPath());
+            assertEquals("Bearer test-session", request.getHeader("Authorization"));
+            JSONObject body = new JSONObject(request.getBody().readUtf8());
+            assertEquals(1, body.length());
+            assertEquals(text, body.getString("text"));
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (outcome.get() == null && System.nanoTime() < deadline) {
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                Thread.sleep(10);
+            }
+            assertEquals("Try again", outcome.get());
+            assertFalse(client.pending());
+        }
+    }
+
+    private DemoConfig parse(JSONObject config) throws Exception {
+        return DemoConfig.parse(new ByteArrayInputStream(config.toString().getBytes(StandardCharsets.UTF_8)));
+    }
+}

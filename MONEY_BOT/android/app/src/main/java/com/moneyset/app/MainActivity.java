@@ -97,6 +97,11 @@ public class MainActivity extends Activity {
     void draftForm(JSONObject draft) throws Exception { ChatScreen.draftForm(this, draft); }
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);
+        if (request == DemoConfig.PICK) {
+            if (result == RESULT_OK && data != null && data.getData() != null)
+                run(() -> DemoConfig.install(this, data.getData()));
+            return;
+        }
         if(request==102&&result==RESULT_OK&&data!=null){
             java.util.ArrayList<String> words=data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
             if(words!=null&&!words.isEmpty())run(()->chatAction(new JSONObject().put("action","send").put("text",words.get(0))));

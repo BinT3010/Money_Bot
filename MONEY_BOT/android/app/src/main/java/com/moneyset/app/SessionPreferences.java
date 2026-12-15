@@ -4,7 +4,9 @@ import android.content.SharedPreferences;
 final class SessionPreferences {
     private final SharedPreferences prefs;
     SessionPreferences(SharedPreferences prefs) { this.prefs = prefs; }
-    String base() { return prefs.getString("base", BuildConfig.DEFAULT_API_BASE); }
+    String base() { return prefs.getString("base", ""); }
+    String demoKey() { return prefs.getString("demoKey", ""); }
+    String demoCa() { return prefs.getString("demoCa", ""); }
     String token() { return prefs.getString("token", ""); }
     String email() { return prefs.getString("email", ""); }
     void clearLogin() { prefs.edit().remove("token").remove("email").commit(); }

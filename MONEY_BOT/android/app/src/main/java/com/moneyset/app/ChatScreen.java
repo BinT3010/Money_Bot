@@ -35,6 +35,7 @@ final class ChatScreen {
             if(fields.has("date")&&!fields.isNull("date"))host.text(box,"Ngày chi: "+fields.getString("date"),14);
             if (!recognized.trim().isEmpty()) {
                 host.button(box, "Xem văn bản OCR", () -> ReceiptCapture.showText(host, recognized));
+                host.button(box, "Phân loại từng món bằng AI", () -> ReceiptItems.open(host, recognized));
             }
             if(!state.optBoolean("can_confirm")||errors==null||errors.length()>0)host.text(box,"Kiểm tra thông tin trước khi xác nhận.",13);
             host.button(box, "Sửa bản nháp", () -> host.draftForm(d));

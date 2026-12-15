@@ -58,9 +58,10 @@ final class ReceiptCapture {
         }
         MainActivity activity = host;
         new AlertDialog.Builder(activity).setTitle("Quét hóa đơn")
-            .setItems(new String[]{"Chụp ảnh", "Chọn ảnh từ thư viện", "Chọn tệp PDF"},
+            .setItems(new String[]{"Chụp ảnh", "Chọn ảnh từ thư viện", "Chọn tệp PDF", "Dán văn bản hóa đơn"},
                 (dialog, choice) -> activity.run(() -> {
                     if (choice == 0) openCamera();
+                    else if (choice == 3) ReceiptItems.open(activity, "");
                     else openPicker(choice == 2);
                 }))
             .show();
