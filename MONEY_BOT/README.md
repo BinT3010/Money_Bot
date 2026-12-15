@@ -33,8 +33,15 @@ Lần đầu trên máy khác:
 
 #### APK đăng nhập trực tiếp
 
-Bản [APK demo](dist/MoneyBot-debug.apk) mở thẳng màn hình đăng nhập qua HTTPS. Đặt
-`MONEYBOT_SIGN_IN_ONLY=1` ở máy chủ và bỏ cấu hình mã demo dùng chung của chế độ
+Bản [APK demo 2.3.0](dist/MoneyBot-debug.apk) cài được trên Android 8 trở lên
+và mở thẳng màn hình đăng nhập qua HTTPS. Đăng nhập bằng email và mật khẩu do
+người vận hành cấp. APK dùng địa chỉ Cloudflare Quick Tunnel hiện tại. Nếu tạo
+lại đường hầm và đổi địa chỉ, cần build lại APK.
+
+[Hợp đồng API](API_CONTRACT.md) mô tả đăng nhập, tải hóa đơn và phân loại từng
+món. Có thể nhập tệp [OpenAPI](openapi.json) vào công cụ kiểm thử API.
+
+Đặt `MONEYBOT_SIGN_IN_ONLY=1` ở máy chủ và bỏ cấu hình mã demo dùng chung của chế độ
 mở tệp. Tạo tài khoản ngay trên máy chủ bằng lệnh sau, với cùng thư mục dữ liệu
 mà dịch vụ đang dùng:
 
