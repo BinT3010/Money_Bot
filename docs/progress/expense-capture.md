@@ -188,5 +188,10 @@ redirects. Git ignores `llm-api`, and the source archive excludes it.
 The CLI accepts receipt OCR text and returns reviewable item and category
 suggestions with source lines. The Android upload and confirmation flow continue
 to use the existing FastAPI service. The mock-gateway tests cover file-based
-authentication, source checks and redirect rejection. The live check needs the
-school gateway URL and model identifier.
+authentication, source checks and redirect rejection.
+
+Live verification used `https://api-fit.hcmus.edu.vn/v1/chat/completions` and
+`Qwen3.6-27B`. The gateway rejected Python's default user agent. The client now
+identifies itself as Money Bot. The connection check and synthetic mixed receipt
+passed, returning Food for bread and Shopping for dishwashing liquid. The key
+file stayed outside Git and only synthetic text was submitted for verification.

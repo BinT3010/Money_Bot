@@ -96,9 +96,11 @@ khóa nằm bên ngoài repo. `MONEY_CHAT_AI_KEY_FILE` được ưu tiên hơn b
 `MONEY_CHAT_AI_KEY`. Trên Linux, đặt quyền đọc riêng cho tài khoản chạy công cụ
 bằng `chmod 600 /path/outside/repo/llm-api`.
 
+Ví dụ với cổng API của FIT HCMUS và mô hình Qwen3.6-27B.
+
 ```sh
-export MONEY_CHAT_AI_URL=https://school-gateway.example/v1/chat/completions
-export MONEY_CHAT_AI_MODEL=your-school-model-id
+export MONEY_CHAT_AI_URL=https://api-fit.hcmus.edu.vn/v1/chat/completions
+export MONEY_CHAT_AI_MODEL=Qwen3.6-27B
 export MONEY_CHAT_AI_KEY_FILE=/path/outside/repo/llm-api
 python -m moneybot.receipt_ai --check
 printf '%s\n' 'BÁNH MÌ 25.000' 'NƯỚC RỬA CHÉN 41.500' | python -m moneybot.receipt_ai
@@ -108,7 +110,8 @@ printf '%s\n' 'BÁNH MÌ 25.000' 'NƯỚC RỬA CHÉN 41.500' | python -m moneyb
 stdin tới URL đã cấu hình và in gợi ý JSON để kiểm tra. Sử dụng mẫu giả lập hoặc
 đã ẩn dữ liệu cá nhân khi thử. Android vẫn gửi hóa đơn đến FastAPI theo luồng
 OCR hiện có. Chương trình gửi khóa tới URL đã cấu hình bằng Bearer header và từ
-chối chuyển hướng HTTP.
+chối chuyển hướng HTTP. FIT HCMUS phục vụ giao diện chat tại
+`ai-fit.hcmus.edu.vn` và cổng API tại `api-fit.hcmus.edu.vn`.
 
 ## Nguồn tái sử dụng
 

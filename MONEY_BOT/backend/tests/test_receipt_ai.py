@@ -16,7 +16,8 @@ def fake_gateway():
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             size = int(self.headers["Content-Length"])
-            requests.append((self.path, self.headers.get("Authorization"), json.loads(self.rfile.read(size))))
+            requests.append((self.path, self.headers.get("Authorization"), self.headers.get("User-Agent"),
+                             json.loads(self.rfile.read(size))))
             status, reply = replies.pop(0)
             self.send_response(status)
             if status == 302:
@@ -25,7 +26,7 @@ def fake_gateway():
             self.wfile.write(json.dumps(reply).encode())
 
         def do_GET(self):
-            requests.append((self.path, self.headers.get("Authorization"), None))
+            requests.append((self.path, self.headers.get("Authorization"), self.headers.get("User-Agent"), None))
             self.send_error(500)
 
         def log_message(self, *_):
@@ -62,9 +63,10 @@ def test_receipt_suggestions_load_key_from_file(tmp_path, monkeypatch, fake_gate
     result = suggest_items("HÓA ĐƠN\nBÁNH MÌ 25.000\nNƯỚC RỬA CHÉN\n41.500\nTỔNG CỘNG 66.500",
                            ChatCompletions(*configured_chat_settings()))
     assert result == {"items": items}
-    [(path, auth, payload)] = requests
+    [(path, auth, user_agent, payload)] = requests
     assert path == "/v1/chat/completions"
     assert auth == "Bearer mock-gateway-key-only"
+    assert user_agent == "MoneyBot/2.0.0"
     assert payload["model"] == "mock-school-model"
     assert "mock-gateway-key-only" not in json.dumps(payload)
 

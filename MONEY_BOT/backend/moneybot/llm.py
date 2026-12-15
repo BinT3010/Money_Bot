@@ -52,7 +52,7 @@ class ChatCompletions:
             {"role": "system", "content": instruction},
             {"role": "user", "content": text},
         ], "temperature": 0, "stream": False}
-        headers = {"Content-Type": "application/json"}
+        headers = {"Content-Type": "application/json", "User-Agent": "MoneyBot/2.0.0"}
         if self._api_key:
             headers["Authorization"] = "Bearer " + self._api_key
         request = Request(self._endpoint, json.dumps(payload).encode(), headers)
