@@ -12,7 +12,7 @@ for path in root.rglob("*"):
     rel = path.relative_to(root)
     if not path.is_file() or any(part in skip for part in rel.parts):
         continue
-    if path.name in {"local.properties", ".env", "llm-api", "moneybot-setup.txt", "receipt-access.sha256"} or path.suffix in {".pyc", ".log", ".sqlite3"} or ".sqlite3-" in path.name:
+    if path.name in {"local.properties", ".env", "llm-api", "moneybot-setup.txt", "receipt-access.sha256", "demo-account.txt"} or path.suffix in {".pyc", ".log", ".sqlite3"} or ".sqlite3-" in path.name:
         continue
     files.append(path)
 with ZipFile(output, "w", ZIP_DEFLATED) as archive:

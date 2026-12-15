@@ -13,7 +13,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\START.ps1
 
 Giữ terminal chạy. Kiểm tra `http://127.0.0.1:8080/api/health`; tài liệu API tương tác ở `http://127.0.0.1:8080/docs`.
 
-**Mở app Android:** cài `dist/MoneyBot-debug.apk` lên máy Android 8 trở lên hoặc emulator. Đây là APK debug phục vụ chạy thử, không phải bản phát hành Play Store.
+**Mở app Android với máy chủ vừa chạy:** build bằng `sh gradlew assembleDebug` trong
+`MONEY_BOT/android` rồi cài `app/build/outputs/apk/debug/app-debug.apk` lên máy
+Android 8 trở lên hoặc emulator.
 
 - Emulator Android Studio: tạo tệp văn bản với nội dung `{"api_base":"http://10.0.2.2:8080/api"}`, sao chép vào emulator và chọn **Mở tệp cấu hình**.
 - Điện thoại thật: dùng tệp cấu hình HTTPS do người vận hành cung cấp như mô tả ở phần demo.
@@ -29,8 +31,32 @@ Lần đầu trên máy khác:
 
 ### Demo nhiều máy Android
 
-Cài [MoneyBot-debug.apk](dist/MoneyBot-debug.apk) trên điện thoại Android 8 trở
-lên. Với cấu hình LAN, điện thoại và máy chủ cần cùng mạng Wi-Fi hoặc LAN.
+#### APK đăng nhập trực tiếp
+
+Bản [APK demo](dist/MoneyBot-debug.apk) mở thẳng màn hình đăng nhập qua HTTPS. Đặt
+`MONEYBOT_SIGN_IN_ONLY=1` ở máy chủ và bỏ cấu hình mã demo dùng chung của chế độ
+mở tệp. Tạo tài khoản ngay trên máy chủ bằng lệnh sau, với cùng thư mục dữ liệu
+mà dịch vụ đang dùng:
+
+```sh
+python scripts/DEMO_ACCOUNT.py --data-dir /path/to/demo-data teammate@example.com
+```
+
+Sau khi nhập mật khẩu tại terminal, chia sẻ thông tin tài khoản qua kênh riêng.
+Build bản APK trỏ vào địa chỉ HTTPS từ thư mục `MONEY_BOT/android`:
+
+```sh
+sh gradlew assembleDebug -PmoneybotHostedApiBase=https://demo.example.com/api
+```
+
+Ứng dụng chỉ cần email và mật khẩu. Dùng tên miền ổn định để giữ nguyên APK khi
+khởi động lại đường hầm. APK chỉ chứa địa chỉ công khai của máy chủ.
+
+#### APK dùng tệp cấu hình
+
+Build APK bằng `sh gradlew assembleDebug` trong `MONEY_BOT/android`, rồi cài
+`app/build/outputs/apk/debug/app-debug.apk` trên điện thoại Android 8 trở lên.
+Với cấu hình LAN, điện thoại và máy chủ cần cùng mạng Wi-Fi hoặc LAN.
 Với cấu hình từ xa, điện thoại cần truy cập được địa chỉ HTTPS của máy chủ.
 Chọn **Mở tệp cấu hình**
 trong app, chọn tệp `moneybot-setup.txt` do người vận hành gửi riêng và tạo tài
@@ -68,7 +94,7 @@ Nếu dùng `LoadCredential=` để cấp tệp hash, khởi động lại dịc
 Dùng kênh chia sẻ riêng để gửi tệp cấu hình. Lưu khóa của trường và khóa riêng
 của chứng chỉ trên hệ thống vận hành.
 
-Đối với demo qua Internet, đặt `MONEYBOT_REQUIRE_DEMO_KEY=1` **trước** khi mở
+Đối với bản dùng tệp cấu hình qua Internet, đặt `MONEYBOT_REQUIRE_DEMO_KEY=1` trước khi mở
 đường hầm HTTPS. Máy chủ yêu cầu mã demo cho mọi yêu cầu, kể cả đăng ký và đăng
 nhập. Phiên tài khoản vẫn cần thiết để truy cập dữ liệu riêng. Xác minh truy cập
 ẩn danh nhận mã HTTP 403 trước khi chia sẻ địa chỉ. Với Cloudflare Quick Tunnel,

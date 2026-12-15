@@ -1,5 +1,7 @@
 """Tài khoản: đăng ký, đăng nhập, đăng xuất, đổi mật khẩu, danh mục."""
-from fastapi import Depends
+from threading import BoundedSemaphore
+
+from fastapi import Depends, HTTPException
 from pydantic import Field
 
 from moneybot.money_chat.models import CATEGORIES
@@ -17,13 +19,24 @@ class PasswordChange(StrictModel):
 
 
 def register(app, d):
+    login_slots = BoundedSemaphore(2)
+
     @app.post("/api/auth/register")
     def register_account(body: Credentials):
+        if d.sign_in_only:
+            raise HTTPException(403, "Tài khoản do người quản lý demo cấp.")
         return d.auth.register(body.email, body.password)
 
     @app.post("/api/auth/login")
     def login(body: Credentials):
-        return d.auth.login(body.email, body.password)
+        if not d.sign_in_only:
+            return d.auth.login(body.email, body.password)
+        if not login_slots.acquire(blocking=False):
+            raise HTTPException(429, "Đăng nhập đang bận. Hãy thử lại.")
+        try:
+            return d.auth.login(body.email, body.password)
+        finally:
+            login_slots.release()
 
     @app.post("/api/auth/logout")
     def logout(t: str = Depends(d.token), uid: str = Depends(d.user)):

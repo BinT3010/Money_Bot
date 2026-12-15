@@ -239,3 +239,17 @@ Android 2.2.0 sends its imported demo key on HTTPS requests. The remote setup
 file uses the temporary public hostname and includes the demo key. Neither
 that hostname nor the keys are compiled into the APK. The server credential
 for the school model stays with the VM.
+
+## Install and sign in — 2026-12-15
+
+The hosted Android build starts at email and password. Its Gradle build sets
+the public HTTPS endpoint. The default development build continues to import a
+configuration file. A hosted upgrade switches servers after outstanding requests
+have finished.
+
+The guest uses hosted sign-in mode. The operator provisions accounts from the
+server, public registration is closed, and receipt functions require the
+account's session token. The public HTTPS smoke test signed in to an assigned
+account without a shared demo key, verified authenticated receipt classification,
+and checked that logout revoked the session. The first sign-in build uses the
+existing temporary Quick Tunnel hostname.

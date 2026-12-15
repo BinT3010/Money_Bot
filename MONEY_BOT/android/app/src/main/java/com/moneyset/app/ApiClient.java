@@ -28,7 +28,9 @@ public final class ApiClient {
         transport = new HttpExecutor(this, this.context);
         session = new SessionPreferences(prefs);
         requests = new PendingRequestStore(prefs, this.context);
+        if (hosted() && !requests.exists()) session.setHostedBase(BuildConfig.HOSTED_API_BASE);
     }
+    static boolean hosted() { return !BuildConfig.HOSTED_API_BASE.isEmpty(); }
     public String base() { return session.base(); }
     public String token() { return session.token(); }
     public String email() { return session.email(); }
