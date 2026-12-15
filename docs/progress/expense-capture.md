@@ -177,3 +177,16 @@ tests, 81 strict evaluation cases, 27 Java tests, the debug APK build, and lint
 (zero errors, 22 warnings). The Java upload tests exercise the camera content URI,
 byte-identical multipart retry with the same key, and an over-limit stream that
 leaves no partial pending request.
+
+## School LLM credential setup — 2026-12-15
+
+The opt-in backend receipt CLI reads the API key through
+`MONEY_CHAT_AI_KEY_FILE`, using a local file outside the checkout. It sends the
+key in a Bearer header to the configured chat-completions URL and rejects
+redirects. Git ignores `llm-api`, and the source archive excludes it.
+
+The CLI accepts receipt OCR text and returns reviewable item and category
+suggestions with source lines. The Android upload and confirmation flow continue
+to use the existing FastAPI service. The mock-gateway tests cover file-based
+authentication, source checks and redirect rejection. The live check needs the
+school gateway URL and model identifier.

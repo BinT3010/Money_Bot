@@ -88,6 +88,28 @@ Kiểm chứng ngày 12/11/2026: **63 kiểm thử Python và 5 kiểm thử Jav
 - Không có luồng quên mật khẩu gửi email giả. Tài khoản thật hỗ trợ đăng ký/đăng nhập/đổi mật khẩu/đăng xuất; email reset chưa thuộc luồng demo M1–M8 này.
 - Android Java giữ các luồng nghiệp vụ của FE nhưng giao diện native đã được viết lại, không sao chép nguyên giao diện Jetpack Compose.
 
+## Thử phân loại từng mặt hàng bằng LLM bên ngoài
+
+Chạy công cụ trong `MONEY_BOT/backend` với môi trường Python của dự án. Cấu hình
+URL đầy đủ của API tương thích Chat Completions, mã mô hình và đường dẫn đến tệp
+khóa nằm bên ngoài repo. `MONEY_CHAT_AI_KEY_FILE` được ưu tiên hơn biến khóa cũ
+`MONEY_CHAT_AI_KEY`. Trên Linux, đặt quyền đọc riêng cho tài khoản chạy công cụ
+bằng `chmod 600 /path/outside/repo/llm-api`.
+
+```sh
+export MONEY_CHAT_AI_URL=https://school-gateway.example/v1/chat/completions
+export MONEY_CHAT_AI_MODEL=your-school-model-id
+export MONEY_CHAT_AI_KEY_FILE=/path/outside/repo/llm-api
+python -m moneybot.receipt_ai --check
+printf '%s\n' 'BÁNH MÌ 25.000' 'NƯỚC RỬA CHÉN 41.500' | python -m moneybot.receipt_ai
+```
+
+`--check` gửi một câu kiểm thử giả lập. Lệnh phân loại gửi đoạn OCR nhập qua
+stdin tới URL đã cấu hình và in gợi ý JSON để kiểm tra. Sử dụng mẫu giả lập hoặc
+đã ẩn dữ liệu cá nhân khi thử. Android vẫn gửi hóa đơn đến FastAPI theo luồng
+OCR hiện có. Chương trình gửi khóa tới URL đã cấu hình bằng Bearer header và từ
+chối chuyển hướng HTTP.
+
 ## Nguồn tái sử dụng
 
 Dựa trên [Money_Bot commit 577f763f9c04c1a470a7900efe8323cda0868e9d](https://github.com/BinT3010/Money_Bot/tree/577f763f9c04c1a470a7900efe8323cda0868e9d): tái sử dụng Chat Python, parser/validation/idempotency, bộ phân loại và kiểm thử; giữ các luồng FE Chat/Stats/Budget/Bills/Auth và tài nguyên mascot. Logic phân loại/ngân sách/hóa đơn trước đây tách riêng trong Kotlin đã chuyển về backend chung. README này hướng dẫn chạy source, không phải báo cáo học phần hoặc slide.
