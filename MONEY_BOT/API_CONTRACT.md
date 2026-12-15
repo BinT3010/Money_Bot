@@ -1,10 +1,13 @@
 # Current HTTP interface
 
-Compatibility baseline: endpoint declarations retained by this refactor.
+The [OpenAPI export](openapi.json) lists the development server routes and
+request schemas. A local server also serves interactive API documentation at
+`/docs`. The hosted Android demo uses operator-provisioned accounts.
 
 | Method | Path |
 |---|---|
-| POST | `/api/auth/register` |
+| GET | `/api/health` |
+| POST | `/api/auth/register` (development and configuration-file demo) |
 | POST | `/api/auth/login` |
 | POST | `/api/auth/logout` |
 | POST | `/api/auth/change-password` |
@@ -22,11 +25,44 @@ Compatibility baseline: endpoint declarations retained by this refactor.
 | GET | `/api/chat/{sid}` |
 | POST | `/api/chat/{sid}` |
 | POST | `/api/chat/{sid}/receipt` |
+| POST | `/api/receipt/items` |
+| POST | `/api/chat/{sid}/notification` (bổ sung, feature/momo-notification) |
 | GET | `/api/transactions` |
 | POST | `/api/transactions` |
 | PUT | `/api/transactions/{rid}` |
 | DELETE | `/api/transactions/{rid}` |
 
-Request schemas live in moneybot/routes; inspect /openapi.json and /docs on the running server.
-Keep request/response fields, status codes and {"message": ...} error envelopes compatible.
-Bearer authentication and existing Idempotency-Key semantics remain unchanged.
+Login accepts an `email` and `password` as JSON and returns a `token`. Send
+`Authorization: Bearer <token>` on authenticated requests. Uploads to
+`/api/chat/android/receipt` use a multipart field named `file`. Receipt
+uploads and chat actions require an `Idempotency-Key`. Reuse the same key
+when retrying the same request.
+
+API errors use a `{"message": ...}` response. Keep existing fields, status
+codes, and error envelopes compatible.
+
+## Receipt item classification
+
+`POST /api/receipt/items` accepts the account's Bearer token and a JSON body.
+
+```json
+{"text":"HÓA ĐƠN\nBÁNH MÌ 25.000\nNƯỚC RỬA CHÉN 41.500\nTỔNG CỘNG 66.500"}
+```
+
+Example response for this synthetic receipt.
+
+```json
+{
+  "items": [
+    {"name":"BÁNH MÌ","source_lines":[2],"amount_text":"25.000","category_id":"food"},
+    {"name":"NƯỚC RỬA CHÉN","source_lines":[3],"amount_text":"41.500","category_id":"shopping"}
+  ]
+}
+```
+
+`source_lines` are one-based line numbers in the submitted text. The category
+or printed amount may be `null` when unclear. The items are suggestions for
+review. Expenses are saved through the explicit chat confirmation action.
+
+See the [demo instructions](README.md#apk-đăng-nhập-trực-tiếp) for Android
+installation and hosted account provisioning.

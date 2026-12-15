@@ -3,11 +3,21 @@
     <application android:label="Money Bot" android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@drawable/mascot" android:usesCleartextTraffic="true" android:supportsRtl="true">
+        <provider android:name=".ReceiptPhotoProvider"
+            android:authorities="${applicationId}.receipt-photo"
+            android:exported="false" android:grantUriPermissions="true" />
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <service android:name=".MomoNotificationListener" android:exported="true"
+            android:label="Money Bot – đọc thông báo MoMo"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

@@ -11,11 +11,13 @@ from dataclasses import dataclass
 from typing import Callable
 from typing import Annotated
 
-from fastapi import FastAPI, Depends, Header, HTTPException
+from fastapi import FastAPI, Depends, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from moneybot.auth import Auth
+from moneybot import demo_access
 from moneybot.finance import FinanceStore
 from moneybot.classification import TeamClassifier
 from moneybot.money_chat.engine import ChatEngine
@@ -33,6 +35,7 @@ class RouteDependencies:
     key: Callable
     engine: Callable
     snapshot: Callable
+    sign_in_only: bool
 
 
 def create_app(data_dir=None, today_provider=None):
@@ -40,7 +43,56 @@ def create_app(data_dir=None, today_provider=None):
     root.mkdir(parents=True, exist_ok=True)
     auth = Auth(root / "accounts.sqlite3")
     today = today_provider or local_today
-    app = FastAPI(title="Money Bot", version="2.0.0", description="Python API + Android Java. Mọi thao tác ghi cần xác nhận và khóa chống lặp.")
+    sign_in_only = os.environ.get("MONEYBOT_SIGN_IN_ONLY") == "1"
+    require_demo_key = os.environ.get("MONEYBOT_REQUIRE_DEMO_KEY") == "1"
+    if sign_in_only and (require_demo_key or os.environ.get(demo_access.HASH_FILE_ENV)):
+        raise RuntimeError("The sign-in-only server must not require a shared demo key.")
+    app = FastAPI(title="Money Bot", version="2.0.0", description="Python API + Android Java. Mọi thao tác ghi cần xác nhận và khóa chống lặp.",
+                  openapi_url=None if sign_in_only else "/openapi.json")
+
+    if require_demo_key:
+        try:
+            demo_hash = demo_access.read_hash(os.environ[demo_access.HASH_FILE_ENV])
+        except (KeyError, OSError, ValueError):
+            raise RuntimeError("The demo API requires a valid SHA-256 access key file.") from None
+
+        @app.middleware("http")
+        async def require_demo_key(request: Request, call_next):
+            key = request.headers.get(demo_access.HEADER, "")
+            if not demo_access.matches(key, demo_hash):
+                response = JSONResponse(status_code=403, content={"message": demo_access.DENIED})
+            else:
+                response = await call_next(request)
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["X-Robots-Tag"] = "noindex"
+            return response
+
+    if sign_in_only:
+        @app.middleware("http")
+        async def hosted_access(request: Request, call_next):
+            response = await check_hosted_access(request)
+            if response is None:
+                response = await call_next(request)
+            response.headers["Cache-Control"] = "private, no-store"
+            return response
+
+        async def check_hosted_access(request):
+            path = request.url.path
+            if path == "/api/auth/register":
+                return JSONResponse(status_code=403, content={"message": "Tài khoản do người quản lý demo cấp."})
+            if path == "/api/auth/login" and request.method == "POST":
+                length = request.headers.get("content-length", "")
+                if not length.isascii() or not length.isdecimal() or len(length) > 4 or int(length) > 4096:
+                    return JSONResponse(status_code=413, content={"message": "Yêu cầu đăng nhập quá lớn hoặc thiếu kích thước."})
+                return None
+            if path.startswith("/api/") and path != "/api/health":
+                authorization = request.headers.get("authorization", "")
+                if authorization.startswith("Bearer ") and len(authorization) <= 128:
+                    request.state.account_id = await run_in_threadpool(auth.user, authorization[7:])
+                    if request.state.account_id:
+                        return None
+                return JSONResponse(status_code=401, content={"message": "Vui lòng đăng nhập."})
+            return None
 
     @app.exception_handler(ValueError)
     async def bad_value(request, exc):
@@ -60,8 +112,8 @@ def create_app(data_dir=None, today_provider=None):
             raise HTTPException(401, "Vui lòng đăng nhập.")
         return authorization[7:]
 
-    def user(t: str = Depends(token)):
-        uid = auth.user(t)
+    def user(request: Request, t: str = Depends(token)):
+        uid = getattr(request.state, "account_id", None) or auth.user(t)
         if not uid:
             raise HTTPException(401, "Phiên đã hết hạn; đăng nhập lại.")
         return uid
@@ -88,7 +140,7 @@ def create_app(data_dir=None, today_provider=None):
         return {"status": "ok", "version": "2.0.0", "today": today().isoformat()}
 
     deps = RouteDependencies(auth=auth, today=today, token=token, user=user, store=store, key=key,
-                           engine=engine, snapshot=snapshot)
+                           engine=engine, snapshot=snapshot, sign_in_only=sign_in_only)
     for module in (auth_routes, chat, transactions, budget, bills):
         module.register(app, deps)
     return app

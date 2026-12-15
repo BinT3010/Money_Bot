@@ -94,7 +94,7 @@ public class IntegrationTest {
         long deadline=System.currentTimeMillis()+15000;
         while(!contains(activity.getWindow().getDecorView(),"Chat chi tiêu")&&System.currentTimeMillis()<deadline){Shadows.shadowOf(Looper.getMainLooper()).idle();Thread.sleep(20);}
         assertTrue(contains(activity.getWindow().getDecorView(),"Chat chi tiêu"));
-        assertNotNull(find(activity.getWindow().getDecorView(),"Ảnh",false));
+        assertNotNull(find(activity.getWindow().getDecorView(),"Quét hóa đơn",true));
         activity.finish();
     }
     private boolean contains(View view,String text){
@@ -194,7 +194,7 @@ public class IntegrationTest {
         assertTrue(restored.exists());
         assertEquals("stable-key", restored.read().getString("key"));
         assertEquals(3L, upload.length());
-        restored.clear();
+        restored.clear("stable-key");
         assertFalse(restored.exists()); assertFalse(upload.exists());
     }
 }

@@ -275,8 +275,9 @@ class ChatTests(unittest.TestCase):
     def test_ai_http_contract_mock(self):
         ai = HybridInterpreter("https://example.invalid/chat/completions", "test-model", "not-a-real-key")
         payload = {"choices": [{"message": {"content": json.dumps({"intent": "record_expense", "evidence": {"description": "bữa tối"}})}}]}
-        with patch("money_chat.ai.urlopen") as request:
-            request.return_value.__enter__.return_value.read.return_value = json.dumps(payload).encode()
+        with patch("moneybot.llm.build_opener") as opener:
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.read.return_value = json.dumps(payload).encode()
             out = ai.parse("bữa tối", self.today)
         self.assertEqual("record_expense", out.intent)
         self.assertNotIn("amount_vnd", out.fields)
