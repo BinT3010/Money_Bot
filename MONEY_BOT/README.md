@@ -13,10 +13,12 @@ powershell -ExecutionPolicy Bypass -File .\scripts\START.ps1
 
 Giữ terminal chạy. Kiểm tra `http://127.0.0.1:8080/api/health`; tài liệu API tương tác ở `http://127.0.0.1:8080/docs`.
 
-**Mở app Android:** cài `dist/MoneyBot-debug.apk` lên máy Android 8 trở lên hoặc emulator. Đây là APK debug phục vụ chạy thử, không phải bản phát hành Play Store.
+**Mở app Android với máy chủ vừa chạy:** build bằng `sh gradlew assembleDebug` trong
+`MONEY_BOT/android` rồi cài `app/build/outputs/apk/debug/app-debug.apk` lên máy
+Android 8 trở lên hoặc emulator.
 
-- Emulator Android Studio: địa chỉ API `http://10.0.2.2:8080/api`.
-- Điện thoại thật: cùng mạng LAN với máy tính; chạy `ipconfig` lấy IPv4 của Wi-Fi/Ethernet rồi nhập `http://IP_MAY_TINH:8080/api`. Nếu Windows Firewall hỏi, chỉ cho phép trên mạng riêng bạn tin cậy. Không dùng địa chỉ 127.0.0.1 trên điện thoại để gọi máy tính.
+- Emulator Android Studio: tạo tệp văn bản với nội dung `{"api_base":"http://10.0.2.2:8080/api"}`, sao chép vào emulator và chọn **Mở tệp cấu hình**.
+- Điện thoại thật: dùng tệp cấu hình HTTPS do người vận hành cung cấp như mô tả ở phần demo.
 - Bấm **Tạo tài khoản**, nhập email và mật khẩu có chữ/số, tối thiểu 8 ký tự. Không có tài khoản/mật khẩu demo cài sẵn, không cần email xác minh.
 - Nhập `ăn trưa 45k` → kiểm tra bản nháp → **Xác nhận lưu** → tab **Thống kê**.
 - Gửi cùng yêu cầu hai lần hoặc mở lại app: hệ thống dùng khóa chống lặp; nếu mất mạng bấm **Kiểm tra yêu cầu đang chờ**. Không xóa dữ liệu app khi còn yêu cầu chưa rõ kết quả.
@@ -27,12 +29,97 @@ Lần đầu trên máy khác:
 2. Chạy `powershell -ExecutionPolicy Bypass -File .\scripts\SETUP.ps1`.
 3. Chạy `START.ps1` như trên. Internet cần cho cài thư viện; Chat/phân loại/OCR sau cài chạy cục bộ, không cần khóa API AI.
 
+### Demo nhiều máy Android
+
+#### APK đăng nhập trực tiếp
+
+Bản [APK demo 2.3.1](dist/MoneyBot-debug.apk) cài được trên Android 8 trở lên
+và mở thẳng màn hình đăng nhập qua HTTPS. Đăng nhập bằng email và mật khẩu do
+người vận hành cấp. APK dùng địa chỉ Cloudflare Quick Tunnel hiện tại. Nếu tạo
+lại đường hầm và đổi địa chỉ, cần build lại APK.
+
+[Hợp đồng API](API_CONTRACT.md) mô tả đăng nhập, tải hóa đơn và phân loại từng
+món. Có thể nhập tệp [OpenAPI](openapi.json) vào công cụ kiểm thử API.
+
+Đặt `MONEYBOT_SIGN_IN_ONLY=1` ở máy chủ và bỏ cấu hình mã demo dùng chung của chế độ
+mở tệp. Tạo tài khoản ngay trên máy chủ bằng lệnh sau, với cùng thư mục dữ liệu
+mà dịch vụ đang dùng:
+
+```sh
+python scripts/DEMO_ACCOUNT.py --data-dir /path/to/demo-data teammate@example.com
+```
+
+Sau khi nhập mật khẩu tại terminal, chia sẻ thông tin tài khoản qua kênh riêng.
+Build bản APK trỏ vào địa chỉ HTTPS từ thư mục `MONEY_BOT/android`:
+
+```sh
+sh gradlew assembleDebug -PmoneybotHostedApiBase=https://demo.example.com/api
+```
+
+Ứng dụng chỉ cần email và mật khẩu. Dùng tên miền ổn định để giữ nguyên APK khi
+khởi động lại đường hầm. APK chỉ chứa địa chỉ công khai của máy chủ.
+
+#### APK dùng tệp cấu hình
+
+Build APK bằng `sh gradlew assembleDebug` trong `MONEY_BOT/android`, rồi cài
+`app/build/outputs/apk/debug/app-debug.apk` trên điện thoại Android 8 trở lên.
+Với cấu hình LAN, điện thoại và máy chủ cần cùng mạng Wi-Fi hoặc LAN.
+Với cấu hình từ xa, điện thoại cần truy cập được địa chỉ HTTPS của máy chủ.
+Chọn **Mở tệp cấu hình**
+trong app, chọn tệp `moneybot-setup.txt` do người vận hành gửi riêng và tạo tài
+khoản thử. Trên tài khoản đã đăng nhập, có thể cập nhật tệp trong màn hình
+**Tài khoản**.
+
+Bấm **Quét → Dán văn bản hóa đơn** để gửi văn bản. Sau khi quét ảnh, nút
+**Phân loại từng món bằng AI** mở văn bản OCR cho bạn xem và sửa trước khi gửi.
+Máy chủ gửi phần văn bản đã chọn đến mô hình của trường. App hiển thị món hàng,
+danh mục và số tiền in trên hóa đơn để đối chiếu. Kết quả là gợi ý. Luồng lưu
+khoản chi vẫn yêu cầu xác nhận.
+
+#### Cấu hình máy chủ
+
+Trong thư mục `MONEY_BOT`, dùng Python 3.12 đã cài `backend/requirements.txt`.
+Địa chỉ HTTPS trong tệp của điện thoại cần khớp với chứng chỉ máy chủ. Ví dụ,
+để chạy máy chủ HTTPS trong VM phía sau cổng chuyển tiếp LAN:
+
+```sh
+python scripts/DEMO.py --host 0.0.0.0 --port 8080 --tls-cert /path/to/server.pem --tls-key /path/to/server.key
+```
+
+Công cụ lưu dữ liệu thử trong `~/.moneybot-demo` theo mặc định. Cấu hình
+`MONEY_CHAT_AI_URL` và `MONEY_CHAT_AI_MODEL` trên máy chủ. Đặt
+`MONEY_CHAT_AI_KEY_FILE` thành đường dẫn tới tệp khóa có quyền đọc hạn chế,
+chẳng hạn tệp do `LoadCredential=` của systemd cấp cho tiến trình.
+
+Tệp `moneybot-setup.txt` của điện thoại là JSON với `api_base` chứa URL HTTPS
+kết thúc bằng `/api`. Với CA riêng cho demo, `ca_der` là chứng chỉ CA ở dạng
+DER mã hóa Base64. Khi dùng chứng chỉ do CA công cộng ký, có thể bỏ trường đó.
+`demo_key` là mã riêng cho tính năng AI. Đặt
+`MONEYBOT_RECEIPT_ACCESS_HASH_FILE` thành đường dẫn tới tệp chỉ chứa SHA-256
+của mã này dưới dạng hex. Để thu hồi mã cũ, thay hash và gửi tệp cấu hình mới.
+Nếu dùng `LoadCredential=` để cấp tệp hash, khởi động lại dịch vụ sau khi thay.
+Dùng kênh chia sẻ riêng để gửi tệp cấu hình. Lưu khóa của trường và khóa riêng
+của chứng chỉ trên hệ thống vận hành.
+
+Đối với bản dùng tệp cấu hình qua Internet, đặt `MONEYBOT_REQUIRE_DEMO_KEY=1` trước khi mở
+đường hầm HTTPS. Máy chủ yêu cầu mã demo cho mọi yêu cầu, kể cả đăng ký và đăng
+nhập. Phiên tài khoản vẫn cần thiết để truy cập dữ liệu riêng. Xác minh truy cập
+ẩn danh nhận mã HTTP 403 trước khi chia sẻ địa chỉ. Với Cloudflare Quick Tunnel,
+lấy URL HTTPS do tiến trình in ra rồi đặt `api_base` trong tệp cấu hình thành
+URL đó kèm `/api`. Bỏ `ca_der` khỏi tệp cho URL HTTPS có chứng chỉ công cộng.
+Địa chỉ thử nghiệm thay đổi khi tạo đường hầm mới. Điện thoại cần bản APK
+2.2.0 trở lên để tự gửi mã demo cả khi đăng nhập.
+
+Build bằng `sh gradlew assembleDebug` trong `MONEY_BOT/android`. APK ở
+`app/build/outputs/apk/debug/app-debug.apk`. Dùng tài khoản thử và hóa đơn
+giả lập trong [examples](examples).
+
 ## Dùng các chức năng
 
 | Màn hình | Cách sử dụng |
 |---|---|
 | Chat | Ghi chi, hỏi tổng chi theo tháng, tạo lịch hóa đơn, xem đến hạn. Thiếu trường sẽ hỏi lại; có thể sửa/hủy. |
-| Ảnh/PDF trong Chat | Chọn PNG/JPEG/WEBP/PDF, tối đa 10 MB và PDF 5 trang. OCR tạo bản nháp, chưa ghi tiền. Kiểm tra tổng tiền/ngày/danh mục rồi xác nhận. |
+| Quét hóa đơn trong Chat | Bấm **Quét** để chụp ảnh, chọn PNG/JPEG/WEBP từ thư viện hoặc chọn PDF (tối đa 10 MB, PDF tối đa 5 trang). Máy chủ đọc hóa đơn và tạo bản nháp. Bấm **Xem văn bản OCR** để xem hoặc sao chép kết quả. Kiểm tra tổng tiền, ngày và danh mục rồi xác nhận để lưu khoản chi. |
 | Nhập giọng nói | Dùng dịch vụ nhận giọng nói có trên thiết bị Android; nếu máy không hỗ trợ, nhập bàn phím. Dịch vụ của thiết bị có thể cần mạng. |
 | Thống kê | Xem theo tháng, tổng tiền và phân bố sáu danh mục kèm câu cảnh báo của server; biểu đồ cột và bảng 6 tháng gần nhất (tổng, số giao dịch, chi theo danh mục) lấy từ `/api/summary/history`; thêm/sửa/xóa khoản chi rồi màn hình tự làm mới. Khoản đã liên kết hóa đơn được khóa sửa/xóa để giữ nhất quán. |
 | Ngân sách | Lưu ngân sách tổng, hạn mức từng danh mục, mốc cảnh báo 1–99%. Để trống hạn mức khác với đặt 0. Trạng thái từng danh mục (chưa đặt, trong hạn mức, sắp đạt theo mốc, đúng 100%, vượt) và câu thông báo lấy nguyên từ server. Đề xuất lấy ba tháng trước, hiển thị căn cứ (bảng lịch sử, trung bình, A, B, hệ số B/A, phần chưa phân bổ hoặc dữ liệu còn thiếu), chỉ điền vào ô và cần xác nhận lưu. |
@@ -87,6 +174,31 @@ Kiểm chứng ngày 12/11/2026: **63 kiểm thử Python và 5 kiểm thử Jav
 - HTTP được bật cho demo LAN. Khi triển khai Internet phải đặt reverse proxy HTTPS và cấu hình vận hành phù hợp; bản này không tự công khai lên Internet.
 - Không có luồng quên mật khẩu gửi email giả. Tài khoản thật hỗ trợ đăng ký/đăng nhập/đổi mật khẩu/đăng xuất; email reset chưa thuộc luồng demo M1–M8 này.
 - Android Java giữ các luồng nghiệp vụ của FE nhưng giao diện native đã được viết lại, không sao chép nguyên giao diện Jetpack Compose.
+
+## Thử phân loại từng mặt hàng bằng LLM bên ngoài
+
+Chạy công cụ trong `MONEY_BOT/backend` với môi trường Python của dự án. Cấu hình
+URL đầy đủ của API tương thích Chat Completions, mã mô hình và đường dẫn đến tệp
+khóa nằm bên ngoài repo. `MONEY_CHAT_AI_KEY_FILE` được ưu tiên hơn biến khóa cũ
+`MONEY_CHAT_AI_KEY`. Trên Linux, đặt quyền đọc riêng cho tài khoản chạy công cụ
+bằng `chmod 600 /path/outside/repo/llm-api`.
+
+Ví dụ với cổng API của FIT HCMUS và mô hình Qwen3.6-27B.
+
+```sh
+export MONEY_CHAT_AI_URL=https://api-fit.hcmus.edu.vn/v1/chat/completions
+export MONEY_CHAT_AI_MODEL=Qwen3.6-27B
+export MONEY_CHAT_AI_KEY_FILE=/path/outside/repo/llm-api
+python -m moneybot.receipt_ai --check
+printf '%s\n' 'BÁNH MÌ 25.000' 'NƯỚC RỬA CHÉN 41.500' | python -m moneybot.receipt_ai
+```
+
+`--check` gửi một câu kiểm thử giả lập. Lệnh phân loại gửi đoạn OCR nhập qua
+stdin tới URL đã cấu hình và in gợi ý JSON để kiểm tra. Sử dụng mẫu giả lập hoặc
+đã ẩn dữ liệu cá nhân khi thử. Android vẫn gửi hóa đơn đến FastAPI theo luồng
+OCR hiện có. Chương trình gửi khóa tới URL đã cấu hình bằng Bearer header và từ
+chối chuyển hướng HTTP. FIT HCMUS phục vụ giao diện chat tại
+`ai-fit.hcmus.edu.vn` và cổng API tại `api-fit.hcmus.edu.vn`.
 
 ## Nguồn tái sử dụng
 

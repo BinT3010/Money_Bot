@@ -34,6 +34,10 @@ class Auth:
             db.close()
 
     def register(self, email, password):
+        uid, email = self.create_user(email, password)
+        return self.issue(uid, email)
+
+    def create_user(self, email, password):
         email = email.strip().lower()
         if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or len(email) > 254:
             raise ValueError("Email không hợp lệ.")
@@ -44,7 +48,7 @@ class Auth:
                 db.execute("INSERT INTO users VALUES (?,?,?,?)", (uid, email, salt, password_hash(password, salt)))
         except sqlite3.IntegrityError:
             raise ValueError("Email đã được đăng ký.") from None
-        return self.issue(uid, email)
+        return uid, email
 
     @staticmethod
     def check_password(password):

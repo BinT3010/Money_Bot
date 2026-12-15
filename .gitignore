@@ -6,3 +6,7 @@ __pycache__/
 *.sqlite3
 *.sqlite3-*
 .env
+llm-api
+moneybot-setup.txt
+receipt-access.sha256
+demo-account.txt
