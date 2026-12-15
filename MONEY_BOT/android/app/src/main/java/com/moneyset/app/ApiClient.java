@@ -56,7 +56,7 @@ public final class ApiClient {
         if (connection instanceof HttpsURLConnection) {
             HttpsURLConnection https = (HttpsURLConnection) connection;
             if (!session.demoCa().isEmpty()) https.setSSLSocketFactory(DemoConfig.trust(session.demoCa()));
-            if ("/receipt/items".equals(path) && !session.demoKey().isEmpty()) {
+            if (!session.demoKey().isEmpty()) {
                 https.setRequestProperty("X-MoneyBot-Demo-Key", session.demoKey());
             }
         }

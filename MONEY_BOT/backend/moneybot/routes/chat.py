@@ -1,14 +1,13 @@
 """Chat và hóa đơn ảnh/PDF trong Chat. Mọi thao tác ghi đi qua store.once + Idempotency-Key."""
 import hashlib
-import hmac
 import os
-from pathlib import Path
 from threading import BoundedSemaphore
 from typing import Annotated, Literal
 
 from fastapi import Depends, File, Header, HTTPException, UploadFile
 from pydantic import Field, StrictInt
 
+from moneybot import demo_access
 from moneybot.finance import FinanceStore
 from moneybot.llm import ChatCompletions, configured_chat_settings
 from moneybot.money_chat.models import Draft
@@ -39,24 +38,22 @@ class ReceiptText(StrictModel):
 
 
 def _receipt_access(key: str):
-    path = os.environ.get("MONEYBOT_RECEIPT_ACCESS_HASH_FILE")
+    path = os.environ.get(demo_access.HASH_FILE_ENV)
     if not path:
         return
     try:
-        with Path(path).open(encoding="ascii") as access_file:
-            expected = access_file.read(128).strip()
-    except (OSError, UnicodeError):
+        expected = demo_access.read_hash(path)
+    except (OSError, ValueError):
         raise HTTPException(503, "Máy chủ chưa tải được cấu hình phân loại AI.") from None
-    actual = hashlib.sha256(key.encode()).hexdigest()
-    if not key or not hmac.compare_digest(expected, actual):
-        raise HTTPException(403, "Mã demo thiếu hoặc đã hết hiệu lực. Hãy mở tệp cấu hình mới.")
+    if not demo_access.matches(key, expected):
+        raise HTTPException(403, demo_access.DENIED)
 
 
 def register(app, d):
     school_requests = BoundedSemaphore(2)
 
     @app.post("/api/receipt/items")
-    def receipt_items(body: ReceiptText, access_key: Annotated[str, Header(alias="X-MoneyBot-Demo-Key")] = "",
+    def receipt_items(body: ReceiptText, access_key: Annotated[str, Header(alias=demo_access.HEADER)] = "",
                       _user=Depends(d.user)):
         """Return review-only item suggestions without changing the user's draft."""
         _receipt_access(access_key)

@@ -11,11 +11,12 @@ from dataclasses import dataclass
 from typing import Callable
 from typing import Annotated
 
-from fastapi import FastAPI, Depends, Header, HTTPException
+from fastapi import FastAPI, Depends, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from moneybot.auth import Auth
+from moneybot import demo_access
 from moneybot.finance import FinanceStore
 from moneybot.classification import TeamClassifier
 from moneybot.money_chat.engine import ChatEngine
@@ -41,6 +42,23 @@ def create_app(data_dir=None, today_provider=None):
     auth = Auth(root / "accounts.sqlite3")
     today = today_provider or local_today
     app = FastAPI(title="Money Bot", version="2.0.0", description="Python API + Android Java. Mọi thao tác ghi cần xác nhận và khóa chống lặp.")
+
+    if os.environ.get("MONEYBOT_REQUIRE_DEMO_KEY") == "1":
+        try:
+            demo_hash = demo_access.read_hash(os.environ[demo_access.HASH_FILE_ENV])
+        except (KeyError, OSError, ValueError):
+            raise RuntimeError("The demo API requires a valid SHA-256 access key file.") from None
+
+        @app.middleware("http")
+        async def require_demo_key(request: Request, call_next):
+            key = request.headers.get(demo_access.HEADER, "")
+            if not demo_access.matches(key, demo_hash):
+                response = JSONResponse(status_code=403, content={"message": demo_access.DENIED})
+            else:
+                response = await call_next(request)
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["X-Robots-Tag"] = "noindex"
+            return response
 
     @app.exception_handler(ValueError)
     async def bad_value(request, exc):

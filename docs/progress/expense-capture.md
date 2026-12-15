@@ -225,3 +225,17 @@ The live guest API classified synthetic bread and dishwashing liquid as Food
 and Shopping. The test rejected both missing and incorrect demo keys, verified
 the private CA requirement, and compared the chat and financial state before
 and after classification.
+
+## Internet demo through an HTTPS tunnel — 2026-12-15
+
+The existing KVM guest serves the demo through an outbound Cloudflare Quick
+Tunnel. Cloudflared validates the guest's TLS certificate. Before the tunnel
+starts, the guest enables its demo-key middleware for every HTTP request,
+including registration and login. The middleware rejects anonymous requests
+before routing and disables caching of all responses. The installed accounts
+still require their own Bearer session tokens.
+
+Android 2.2.0 sends its imported demo key on HTTPS requests. The remote setup
+file uses the temporary public hostname and includes the demo key. Neither
+that hostname nor the keys are compiled into the APK. The server credential
+for the school model stays with the VM.

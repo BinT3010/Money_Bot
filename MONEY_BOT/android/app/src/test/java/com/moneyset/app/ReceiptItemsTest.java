@@ -31,6 +31,15 @@ public class ReceiptItemsTest {
         assertThrows(IOException.class, () -> parse(config.put("api_base", "https://user@demo.example/api")));
     }
 
+    @Test public void remoteLoginAndReceiptBothCarryTheDemoKey() throws Exception {
+        ApiClient client = new ApiClient(RuntimeEnvironment.getApplication());
+        String key = "abcdefghijklmnopqrstuvwxyz123456";
+        client.configure(parse(new JSONObject().put("api_base", "https://demo.example/api")
+            .put("demo_key", key)));
+        assertEquals(key, client.connect("/auth/login").getRequestProperty("X-MoneyBot-Demo-Key"));
+        assertEquals(key, client.connect("/receipt/items").getRequestProperty("X-MoneyBot-Demo-Key"));
+    }
+
     @Test public void itemSuggestionsSendOnlyTextAndDoNotQueueFailedResults() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
         ApiClient client = new ApiClient(context);

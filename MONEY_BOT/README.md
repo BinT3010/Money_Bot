@@ -27,10 +27,12 @@ Lần đầu trên máy khác:
 2. Chạy `powershell -ExecutionPolicy Bypass -File .\scripts\SETUP.ps1`.
 3. Chạy `START.ps1` như trên. Internet cần cho cài thư viện; Chat/phân loại/OCR sau cài chạy cục bộ, không cần khóa API AI.
 
-### Demo nhiều máy Android trên Wi-Fi
+### Demo nhiều máy Android
 
 Cài [MoneyBot-debug.apk](dist/MoneyBot-debug.apk) trên điện thoại Android 8 trở
-lên. Điện thoại và máy chủ cần cùng mạng Wi-Fi hoặc LAN. Chọn **Mở tệp cấu hình**
+lên. Với cấu hình LAN, điện thoại và máy chủ cần cùng mạng Wi-Fi hoặc LAN.
+Với cấu hình từ xa, điện thoại cần truy cập được địa chỉ HTTPS của máy chủ.
+Chọn **Mở tệp cấu hình**
 trong app, chọn tệp `moneybot-setup.txt` do người vận hành gửi riêng và tạo tài
 khoản thử. Trên tài khoản đã đăng nhập, có thể cập nhật tệp trong màn hình
 **Tài khoản**.
@@ -65,6 +67,15 @@ của mã này dưới dạng hex. Để thu hồi mã cũ, thay hash và gửi 
 Nếu dùng `LoadCredential=` để cấp tệp hash, khởi động lại dịch vụ sau khi thay.
 Dùng kênh chia sẻ riêng để gửi tệp cấu hình. Lưu khóa của trường và khóa riêng
 của chứng chỉ trên hệ thống vận hành.
+
+Đối với demo qua Internet, đặt `MONEYBOT_REQUIRE_DEMO_KEY=1` **trước** khi mở
+đường hầm HTTPS. Máy chủ yêu cầu mã demo cho mọi yêu cầu, kể cả đăng ký và đăng
+nhập. Phiên tài khoản vẫn cần thiết để truy cập dữ liệu riêng. Xác minh truy cập
+ẩn danh nhận mã HTTP 403 trước khi chia sẻ địa chỉ. Với Cloudflare Quick Tunnel,
+lấy URL HTTPS do tiến trình in ra rồi đặt `api_base` trong tệp cấu hình thành
+URL đó kèm `/api`. Bỏ `ca_der` khỏi tệp cho URL HTTPS có chứng chỉ công cộng.
+Địa chỉ thử nghiệm thay đổi khi tạo đường hầm mới. Điện thoại cần bản APK
+2.2.0 trở lên để tự gửi mã demo cả khi đăng nhập.
 
 Build bằng `sh gradlew assembleDebug` trong `MONEY_BOT/android`. APK ở
 `app/build/outputs/apk/debug/app-debug.apk`. Dùng tài khoản thử và hóa đơn

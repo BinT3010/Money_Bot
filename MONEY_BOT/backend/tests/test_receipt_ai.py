@@ -139,3 +139,22 @@ def test_receipt_text_endpoint_forwards_text_without_changing_finances(tmp_path,
     assert client.post("/api/receipt/items", headers=headers, json=payload).status_code == 503
     credential_file.write_text(hashlib.sha256(b"rotated").hexdigest(), encoding="ascii")
     assert client.post("/api/receipt/items", headers=headers, json=payload).status_code == 403
+
+
+def test_internet_demo_requires_key_before_registration_or_body_parsing(tmp_path, monkeypatch):
+    monkeypatch.setenv("MONEYBOT_REQUIRE_DEMO_KEY", "1")
+    monkeypatch.delenv("MONEYBOT_RECEIPT_ACCESS_HASH_FILE", raising=False)
+    with pytest.raises(RuntimeError, match="requires a valid SHA-256"):
+        create_app(tmp_path / "data")
+    credential_file = tmp_path / "demo-access.sha256"
+    credential_file.write_text(hashlib.sha256(b"correct-demo-key").hexdigest(), encoding="ascii")
+    monkeypatch.setenv("MONEYBOT_RECEIPT_ACCESS_HASH_FILE", str(credential_file))
+    with TestClient(create_app(tmp_path / "data")) as client:
+        assert client.get("/openapi.json").status_code == 403
+        assert client.post("/api/auth/register", content="malformed").status_code == 403
+        assert client.get("/api/health", headers={"X-MoneyBot-Demo-Key": "wrong"}).status_code == 403
+        headers = {"X-MoneyBot-Demo-Key": "correct-demo-key"}
+        health = client.get("/api/health", headers=headers)
+        assert health.status_code == 200
+        assert health.headers["Cache-Control"] == "private, no-store"
+        assert client.get("/api/chat/android", headers=headers).status_code == 401
