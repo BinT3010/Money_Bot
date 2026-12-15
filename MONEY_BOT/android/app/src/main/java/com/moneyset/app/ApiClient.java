@@ -28,7 +28,12 @@ public final class ApiClient {
         transport = new HttpExecutor(this, this.context);
         session = new SessionPreferences(prefs);
         requests = new PendingRequestStore(prefs, this.context);
-        if (hosted() && !requests.exists()) session.setHostedBase(BuildConfig.HOSTED_API_BASE);
+        boolean hasPendingRequest = requests.exists();
+        if (hosted() && !hasPendingRequest) {
+            session.setHostedBase(BuildConfig.HOSTED_API_BASE);
+        } else {
+            session.restoreLegacyBase(hasPendingRequest);
+        }
     }
     static boolean hosted() { return !BuildConfig.HOSTED_API_BASE.isEmpty(); }
     public String base() { return session.base(); }

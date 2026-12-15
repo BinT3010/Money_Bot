@@ -253,3 +253,11 @@ account's session token. The public HTTPS smoke test signed in to an assigned
 account without a shared demo key, verified authenticated receipt classification,
 and checked that logout revoked the session. The first sign-in build uses the
 existing temporary Quick Tunnel hostname.
+
+## Upgrade compatibility — 2026-12-16
+
+Version 2.3.1 preserves the original emulator address for a saved session or
+pending receipt from an earlier build that left its address implicit. The
+hosted build applies its configured address after pending requests are resolved
+and the app opens again. Two hosted-build regression tests passed for legacy
+sessions and receipt retries.

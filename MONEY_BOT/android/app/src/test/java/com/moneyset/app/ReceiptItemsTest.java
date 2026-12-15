@@ -1,6 +1,7 @@
 package com.moneyset.app;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Looper;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -22,6 +23,33 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class ReceiptItemsTest {
+    @Test public void legacyPendingReceiptKeepsItsServerAndKey() throws Exception {
+        Context context = RuntimeEnvironment.getApplication();
+        SharedPreferences prefs = context.getSharedPreferences("moneybot", Context.MODE_PRIVATE);
+        JSONObject pending = new JSONObject().put("method", "POST").put("path", "/chat/android/receipt")
+            .put("owner", "legacy@example.test").put("key", "legacy-receipt-key").put("upload", true);
+        prefs.edit().putString("token", "legacy-token").putString("email", "legacy@example.test")
+            .putString("pending", pending.toString()).commit();
+
+        ApiClient client = new ApiClient(context);
+
+        assertEquals("http://10.0.2.2:8080/api", client.base());
+        assertEquals("legacy-token", client.token());
+        assertTrue(client.pendingReceipt());
+        assertEquals(pending.toString(), prefs.getString("pending", ""));
+    }
+
+    @Test public void legacySessionUsesTheServerAppropriateToTheBuild() {
+        Context context = RuntimeEnvironment.getApplication();
+        context.getSharedPreferences("moneybot", Context.MODE_PRIVATE).edit()
+            .putString("token", "legacy-token").putString("email", "legacy@example.test").commit();
+
+        ApiClient client = new ApiClient(context);
+
+        assertEquals(ApiClient.hosted() ? BuildConfig.HOSTED_API_BASE : "http://10.0.2.2:8080/api", client.base());
+        assertEquals(ApiClient.hosted() ? "" : "legacy-token", client.token());
+    }
+
     @Test public void importedConfigurationRejectsDemoCredentialsOverHttp() throws Exception {
         JSONObject config = new JSONObject().put("api_base", "https://demo.example/api/")
             .put("demo_key", "abcdefghijklmnopqrstuvwxyz123456");

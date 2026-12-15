@@ -17,8 +17,8 @@ android {
         applicationId 'com.moneyset.app'
         minSdk 26
         targetSdk 34
-        versionCode 5
-        versionName '2.3.0'
+        versionCode 6
+        versionName '2.3.1'
         buildConfigField 'String', 'HOSTED_API_BASE', groovy.json.JsonOutput.toJson(hostedApiBase)
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

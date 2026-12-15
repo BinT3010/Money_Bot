@@ -33,7 +33,7 @@ Lần đầu trên máy khác:
 
 #### APK đăng nhập trực tiếp
 
-Bản [APK demo 2.3.0](dist/MoneyBot-debug.apk) cài được trên Android 8 trở lên
+Bản [APK demo 2.3.1](dist/MoneyBot-debug.apk) cài được trên Android 8 trở lên
 và mở thẳng màn hình đăng nhập qua HTTPS. Đăng nhập bằng email và mật khẩu do
 người vận hành cấp. APK dùng địa chỉ Cloudflare Quick Tunnel hiện tại. Nếu tạo
 lại đường hầm và đổi địa chỉ, cần build lại APK.
