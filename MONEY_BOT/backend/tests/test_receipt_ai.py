@@ -62,8 +62,9 @@ def test_receipt_suggestions_load_key_from_file(tmp_path, monkeypatch, fake_gate
         {"name": "BÁNH MÌ", "source_lines": [2], "amount_text": "25.000", "category_id": "food"},
         {"name": "NƯỚC RỬA CHÉN", "source_lines": [3, 4], "amount_text": "41.500", "category_id": "shopping"},
     ]
-    replies.append((200, _completion({"items": items})))
-    result = suggest_items("HÓA ĐƠN\nBÁNH MÌ 25.000\nNƯỚC RỬA CHÉN\n41.500\nTỔNG CỘNG 66.500",
+    model_items = [items[0], {**items[1], "amount_text": "41.500 đ"}]
+    replies.append((200, _completion({"items": model_items})))
+    result = suggest_items("HÓA ĐƠN\nBÁNH MÌ 25.000\nNƯỚC RỬA CHÉN\n41.500 đ\nTỔNG CỘNG 66.500",
                            ChatCompletions(*configured_chat_settings()))
     assert result == {"items": items}
     [(path, auth, user_agent, payload)] = requests
