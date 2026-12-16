@@ -13,7 +13,7 @@ export async function render(root, ctx) {
 
   function metric(label, value, note, variant = '') {
     return h('section', { class: 'card metric ' + variant },
-      h('span', {}, label), h('strong', {}, money(value)), h('small', {}, note));
+      h('span', {}, label), h('strong', {}, money(value)), note && h('small', {}, note));
   }
 
   async function remove(row) {
@@ -55,6 +55,6 @@ export async function render(root, ctx) {
     h('div', { class: 'metrics' },
       metric('Tổng chi', summary.total, summary.count + ' giao dịch', 'metric-primary'),
       metric('Ngân sách', summary.budget.total, summary.budget.total === null ? 'Chưa đặt ngân sách' : monthLabel(ctx.month)),
-      metric('Còn lại', summary.remaining, 'Sau các khoản chi đã ghi')),
+      metric('Còn lại', summary.remaining)),
     h('div', { class: 'panel-grid' }, historyPanel, categories), transactions);
 }

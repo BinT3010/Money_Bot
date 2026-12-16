@@ -17,13 +17,12 @@ export async function render(root, ctx) {
   }
 
   const message = field('Nội dung khoản chi', { tag: 'textarea', rows: 2, maxlength: 2000,
-    required: true, placeholder: 'Ví dụ ăn trưa 45k' });
+    required: true });
   const send = h('button', { class: 'btn primary', type: 'submit' }, 'Gửi');
   const messages = card(h('h2', {}, 'Chat chi tiêu'),
-    h('div', { class: 'chat-history', 'aria-label': 'Lịch sử hội thoại' },
-      state.history.length ? state.history.map(row =>
-        h('p', { class: row.role === 'user' ? 'bubble bubble-user' : 'bubble' }, row.content))
-        : h('p', { class: 'empty' }, 'Nhập khoản chi hoặc tải hóa đơn để tạo bản nháp.')),
+    state.history.length > 0 && h('div', { class: 'chat-history', 'aria-label': 'Lịch sử hội thoại' },
+      state.history.map(row =>
+        h('p', { class: row.role === 'user' ? 'bubble bubble-user' : 'bubble' }, row.content))),
     h('form', { onsubmit: async event => {
       event.preventDefault();
       send.disabled = true;
@@ -34,21 +33,18 @@ export async function render(root, ctx) {
 
   const receipt = field('Ảnh hoặc PDF', { type: 'file', accept: 'image/*,application/pdf,.pdf' });
   const receiptPanel = card(h('h2', {}, 'Quét hóa đơn'), receipt.field,
-    h('p', { class: 'muted field-hint' }, 'Tệp tối đa 10 MB. Kiểm tra bản nháp trước khi lưu.'),
     action('Đọc hóa đơn', async () => apply(null, receipt.input.files[0] || new Blob())));
 
   const draft = state.draft;
   const drafts = draft ? draftCard(draft) : null;
   const recognition = ctx.receiptText(draft);
-  const aiText = field('Văn bản hóa đơn', { tag: 'textarea', rows: 6, maxlength: 12000,
-    placeholder: 'Dán nội dung hóa đơn để phân loại từng món' });
+  const aiText = field('Văn bản hóa đơn', { tag: 'textarea', rows: 6, maxlength: 12000 });
   aiText.input.value = recognition;
   const aiResults = h('div', { class: 'item-results', 'aria-live': 'polite' });
-  const aiPanel = card(h('h2', {}, 'Phân loại từng món'), aiText.field,
-    h('p', { class: 'muted field-hint' }, 'Kiểm tra thông tin riêng tư trước khi gửi văn bản tới AI của trường.'),
+  const aiPanel = card(h('h2', {}, 'Phân loại từng món · AI của trường'), aiText.field,
     action('Phân loại văn bản', async () => {
       const text = aiText.input.value.trim();
-      if (!text) throw new Error('Nhập văn bản hóa đơn trước.');
+      if (!text) throw new Error('Chưa có văn bản hóa đơn.');
       aiResults.replaceChildren(h('p', { class: 'muted' }, 'Đang phân loại…'));
       try {
         const result = await ctx.api.call('POST', '/receipt/items', { text });
@@ -90,7 +86,7 @@ export async function render(root, ctx) {
     }));
     if (state.can_confirm) buttons.append(action('Xác nhận lưu', () => apply({ action: 'confirm', ...target }), 'primary'));
     if (!state.pending) buttons.append(action('Hủy bản nháp', async () => {
-      if (await confirmDialog('Hủy bản nháp', 'Bản nháp này sẽ được bỏ.', 'Hủy bản nháp')) {
+      if (await confirmDialog('Hủy bản nháp', null, 'Hủy bản nháp')) {
         await apply({ action: 'cancel', ...target });
       }
     }));

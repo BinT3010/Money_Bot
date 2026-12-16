@@ -17,7 +17,7 @@ export async function render(root, ctx) {
     save.disabled = true;
     try {
       const amount = parseAmount(total.input.value);
-      if (!amount) throw new Error('Nhập ngân sách tổng là số nguyên dương.');
+      if (!amount) throw new Error('Ngân sách tổng phải là số nguyên dương.');
       const limits = {};
       for (const [id, item] of fields) {
         if (!item.input.value.trim()) continue;
@@ -39,10 +39,19 @@ export async function render(root, ctx) {
     h('div', { class: 'actions' }, save,
       action('Xem gợi ý', async () => {
         const result = await ctx.api.call('GET', path + '/suggestions');
-        recommendation.replaceChildren(h('p', { class: 'muted' }, result.reason));
-        if (result.available) recommendation.append(action('Điền gợi ý vào biểu mẫu', () => {
+        if (!result.available) {
+          const missing = result.missing ?? [];
+          const reasons = [
+            missing.includes('budget') && 'Chưa có ngân sách tổng.',
+            missing.includes('history') && 'Chưa đủ ba tháng lịch sử chi tiêu.',
+          ].filter(Boolean);
+          recommendation.replaceChildren(h('p', { class: 'muted' },
+            reasons.join(' ') || 'Ba tháng gần nhất không có chi tiêu.'));
+          return;
+        }
+        recommendation.replaceChildren(h('p', { class: 'muted' }, result.reason), action('Điền gợi ý vào biểu mẫu', () => {
           for (const [id, item] of fields) item.input.value = result.limits[id] ?? '';
-          status('Đã điền gợi ý. Bấm Lưu ngân sách để áp dụng.');
+          status('Đã điền gợi ý.');
         }));
       })), recommendation);
 

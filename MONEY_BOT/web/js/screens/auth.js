@@ -31,9 +31,6 @@ export async function render(root, ctx) {
   root.append(h('section', { class: 'login-panel card' },
     h('div', { class: 'login-brand' }, h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, 'M'), 'Money Bot'),
     h('h1', {}, 'Đăng nhập'),
-    h('p', { class: 'muted' }, settings.registration
-      ? 'Theo dõi chi tiêu, ngân sách và hóa đơn của bạn.'
-      : 'Dùng tài khoản Money Bot do người quản lý cung cấp.'),
     h('form', { onsubmit: submit }, email.field, password.field,
       h('div', { class: 'actions' }, login, register))));
 }

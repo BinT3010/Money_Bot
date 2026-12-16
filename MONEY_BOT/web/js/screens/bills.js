@@ -27,7 +27,7 @@ export async function render(root, ctx) {
     const form = h('div', { class: 'form-grid' }, name.field, amount.field, day.field, start.field, bill && end.field);
     if (!await formDialog(bill ? 'Sửa lịch hóa đơn' : 'Tạo lịch hóa đơn', form)) return;
     const amountVnd = parseAmount(amount.input.value);
-    if (!amountVnd) throw new Error('Nhập số tiền nguyên dương.');
+    if (!amountVnd) throw new Error('Số tiền phải là số nguyên dương.');
     const value = { name: name.input.value.trim(), amount_vnd: amountVnd, due_day: Number(day.input.value), start_month: start.input.value };
     if (bill) value.end_month = end.input.value || null;
     await save(bill ? 'PUT' : 'POST', bill ? billPath(bill) : '/bills', value, 'Đã lưu lịch hóa đơn.');
@@ -55,7 +55,7 @@ export async function render(root, ctx) {
     if (!await formDialog('Xác nhận thanh toán ' + period.name,
       h('div', {}, link.field, date.field, amount.field), 'Xác nhận thanh toán')) return;
     const value = parseAmount(amount.input.value);
-    if (!value) throw new Error('Nhập số tiền nguyên dương.');
+    if (!value) throw new Error('Số tiền phải là số nguyên dương.');
     const data = { month: period.month, paid_on: date.input.value,
       expense_id: link.input.value || null, amount_vnd: value };
     await save('POST', billPath(period) + '/pay', data, 'Đã xác nhận thanh toán.');
@@ -64,6 +64,11 @@ export async function render(root, ctx) {
   async function draw(offset = 0, history = 'recent') {
     const data = await ctx.api.call('GET', '/bills?limit=' + limit + '&offset=' + offset + '&history=' + history);
     const obligations = data.obligations;
+    const balance = {
+      UNKNOWN: 'Chưa có ngân sách tổng tháng ' + obligations.start.slice(0, 7) + '.',
+      SHORT: 'Ngân sách còn lại thiếu ' + money(obligations.shortfall) + ' để trả các hóa đơn đang xét.',
+      ENOUGH: 'Ngân sách còn lại đủ cho các hóa đơn đang xét, dư ' + money(obligations.surplus) + '.',
+    }[obligations.status];
     const scheduleRows = data.schedules.map(bill => h('li', {},
       h('div', {}, h('strong', {}, bill.name), h('small', { class: 'cell-subtitle' },
         money(bill.amount_vnd) + ' · ngày ' + bill.due_day + (bill.end_month ? ' · kết thúc ' + bill.end_month : ''))),
@@ -89,7 +94,7 @@ export async function render(root, ctx) {
         data.has_more && action('Trang sau', () => draw(offset + limit, history), 'small')));
     view.replaceChildren(h('div', { class: 'panel-grid' },
       card(h('h2', {}, 'Nghĩa vụ đến hạn'), h('strong', { class: 'amount-large' }, money(obligations.obligations)),
-        h('p', { class: 'muted' }, obligations.message),
+        balance && h('p', { class: 'muted' }, balance),
         obligations.excluded && h('p', { class: 'muted' }, obligations.excluded),
         data.reminders.length > 0 && h('ul', { class: 'clean-list' }, data.reminders.map(item =>
           h('li', {}, h('span', {}, item.name), h('span', { class: 'num' }, item.due_date))))),

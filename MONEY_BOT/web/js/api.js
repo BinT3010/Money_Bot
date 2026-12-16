@@ -43,7 +43,7 @@ async function queue(mode, operation) {
     const request = operation(tx.objectStore('pending'));
     tx.oncomplete = () => resolve(request.result);
     tx.onabort = () => reject(new ApiError(tx.error?.name === 'ConstraintError'
-      ? 'Hãy kiểm tra yêu cầu đang chờ trước.'
+      ? 'Còn yêu cầu đang chờ kiểm tra kết quả.'
       : 'Không thể lưu trạng thái yêu cầu trong trình duyệt.'));
   });
 }
@@ -77,7 +77,7 @@ export async function call(method, path, body = null) {
 }
 
 export async function upload(path, file) {
-  if (!file?.size || file.size > MAX_FILE) throw new ApiError('Chọn tệp có dung lượng từ 1 byte đến 10 MB.');
+  if (!file?.size || file.size > MAX_FILE) throw new ApiError('Dung lượng tệp phải từ 1 byte đến 10 MB.');
   return sendNew('POST', path, null, file, true);
 }
 
@@ -87,11 +87,11 @@ async function sendNew(method, path, body, file, durable) {
     key: Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''),
   };
   if (method === 'GET') return execute(request, false);
-  if (sending) throw new ApiError('Đang xử lý yêu cầu trước, vui lòng chờ.');
+  if (sending) throw new ApiError('Đang xử lý yêu cầu trước.');
   sending = true;
   try {
     if (durable) {
-      if (!request.owner) throw new ApiError('Vui lòng đăng nhập.');
+      if (!request.owner) throw new ApiError('Chưa đăng nhập.');
       await queue('readwrite', store => store.add(request));
       waiting = request;
     }
@@ -102,7 +102,7 @@ async function sendNew(method, path, body, file, durable) {
 }
 
 export async function retry() {
-  if (sending) throw new ApiError('Đang xử lý yêu cầu trước, vui lòng chờ.');
+  if (sending) throw new ApiError('Đang xử lý yêu cầu trước.');
   sending = true;
   try {
     await restorePending();
@@ -116,7 +116,7 @@ export async function retry() {
 
 async function execute(request, durable) {
   const token = session.token();
-  if (durable && (!token || request.owner !== session.email())) throw new ApiError('Vui lòng đăng nhập lại.');
+  if (durable && (!token || request.owner !== session.email())) throw new ApiError('Phiên đăng nhập không hợp lệ.');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), request.file ? 180000 : 30000);
   try {

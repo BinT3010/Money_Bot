@@ -135,7 +135,7 @@ export function status(message, kind = '') {
   bar.className = 'status' + (kind ? ' status-' + kind : '');
   bar.hidden = !message;
 }
-export function error(e) { status(e && e.message ? e.message : String(e || 'Có lỗi, vui lòng thử lại.'), 'error'); }
+export function error(e) { status(e && e.message ? e.message : String(e || 'Đã xảy ra lỗi.'), 'error'); }
 
 /** Hộp thoại xác nhận (dùng <dialog>, không dùng window.confirm). Trả về Promise<boolean>. */
 export function confirmDialog(title, body, okLabel = 'Xác nhận') {

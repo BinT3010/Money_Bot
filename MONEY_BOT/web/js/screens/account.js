@@ -2,7 +2,7 @@ export async function render(root, ctx) {
   const { h, card, field, action, formDialog, status } = ctx.ui;
 
   function ensureReady() {
-    if (ctx.api.pending() || ctx.api.isBusy()) throw new Error('Hãy hoàn tất yêu cầu đang chờ.');
+    if (ctx.api.pending() || ctx.api.isBusy()) throw new Error('Còn yêu cầu đang chờ xử lý.');
   }
 
   async function changePassword() {
@@ -15,7 +15,7 @@ export async function render(root, ctx) {
     });
     ctx.api.session.clear();
     ctx.navigate('login');
-    status('Mật khẩu đã đổi. Hãy đăng nhập lại.', 'ok');
+    status('Đã đổi mật khẩu.', 'ok');
   }
 
   async function logout() {

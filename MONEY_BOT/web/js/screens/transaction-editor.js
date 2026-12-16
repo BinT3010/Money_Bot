@@ -11,7 +11,7 @@ export function expenseFields(ui, row = {}) {
     form: h('div', { class: 'form-grid' }, description.field, amount.field, date.field, category.field, merchant.field),
     data() {
       const value = parseAmount(amount.input.value);
-      if (!value) throw new Error('Nhập số tiền nguyên dương.');
+      if (!value) throw new Error('Số tiền phải là số nguyên dương.');
       return { description: description.input.value.trim(), amount_vnd: value, date: date.input.value,
         category_id: category.input.value, merchant: merchant.input.value.trim() };
     },
