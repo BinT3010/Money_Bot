@@ -66,8 +66,12 @@ def main():
                             time.sleep(0.1)
                     else:
                         raise RuntimeError("Test server did not become ready")
-                    wrapper = ["gradlew.bat"] if os.name == "nt" else ["sh", "gradlew"]
-                    run("android", [*wrapper, "testDebugUnitTest", "assembleDebug", "lintDebug", "--rerun-tasks", "--console=plain"], ROOT / "android")
+                    android = ROOT / "android"
+                    wrapper = [str(android / "gradlew.bat")] if os.name == "nt" else ["sh", "gradlew"]
+                    gradle_flags = ["--rerun-tasks", "--console=plain"]
+                    run("android-hosted", [*wrapper, "testDebugUnitTest",
+                          "-PmoneybotHostedApiBase=https://demo.example.com/api", *gradle_flags], android)
+                    run("android", [*wrapper, "testDebugUnitTest", "assembleDebug", "lintDebug", *gradle_flags], android)
                     server.terminate()
                     server.wait(timeout=10)
                     server = None

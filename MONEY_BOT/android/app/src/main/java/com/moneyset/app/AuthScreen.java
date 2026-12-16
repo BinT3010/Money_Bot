@@ -25,10 +25,11 @@ final class AuthScreen {
                     result -> { host.api.login((JSONObject) result); host.tab = "Thêm khoản chi"; host.shell(); }, host::error);
             });
         }
+        if (ApiClient.hosted()) host.button(host.content, "Mở tệp cấu hình", () -> DemoConfig.choose(host));
     }
     static void account(MainActivity host) {
         host.text(host.content,host.api.email(),20);host.text(host.content,host.api.base(),14);
-        if (!ApiClient.hosted()) host.button(host.content, "Mở tệp cấu hình", () -> DemoConfig.choose(host));
+        host.button(host.content, "Mở tệp cấu hình", () -> DemoConfig.choose(host));
         host.button(host.content,"Đổi mật khẩu",()->{
             LinearLayout box=host.column();EditText old=host.input(box,"Mật khẩu hiện tại","",false),next=host.input(box,"Mật khẩu mới","",false);
             old.setInputType(129);next.setInputType(129);

@@ -51,7 +51,7 @@ final class ReceiptItems {
         });
     }
 
-    private static void show(MainActivity host, JSONArray items) throws Exception {
+    static void show(MainActivity host, JSONArray items) throws Exception {
         ScrollView scroll = new ScrollView(host);
         LinearLayout results = host.column();
         int padding = host.dp(20);
@@ -62,7 +62,7 @@ final class ReceiptItems {
             JSONObject item = items.getJSONObject(i);
             host.text(results, item.getString("name"), 17);
             String category = host.label(item.optString("category_id", ""));
-            String amount = item.optString("amount_text", "");
+            String amount = item.isNull("amount_text") ? "" : item.optString("amount_text");
             host.text(results, amount.isEmpty() ? category : category + " · " + amount, 14);
         }
         scroll.addView(results);

@@ -88,7 +88,7 @@ public class IntegrationTest {
     }
     @Test public void loginScreenAndAuthenticatedChatRender() throws Exception {
         MainActivity login=Robolectric.buildActivity(MainActivity.class).setup().get();
-        assertTrue(contains(login.getWindow().getDecorView(),"Tạo tài khoản"));
+        assertEquals(!ApiClient.hosted(), contains(login.getWindow().getDecorView(),"Tạo tài khoản"));
         login.finish();register();
         MainActivity activity=Robolectric.buildActivity(MainActivity.class).setup().get();
         long deadline=System.currentTimeMillis()+15000;
