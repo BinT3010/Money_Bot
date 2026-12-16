@@ -64,5 +64,8 @@ Example response for this synthetic receipt.
 or printed amount may be `null` when unclear. The items are suggestions for
 review. Expenses are saved through the explicit chat confirmation action.
 
+The classification endpoint returns `503` when the service configuration is
+missing or invalid and `502` when the provider fails or returns invalid data.
+
 See the [demo instructions](README.md#apk-đăng-nhập-trực-tiếp) for Android
 installation and hosted account provisioning.

@@ -17,10 +17,11 @@ final class SessionPreferences {
         }
     }
     void setHostedBase(String address) {
+        // Apply each shipped address once so an imported configuration survives reopening the app.
+        if (address.equals(prefs.getString("hostedBase", ""))) return;
         boolean newServer = !base().equals(address) || !demoCa().isEmpty();
-        if (!newServer && demoKey().isEmpty()) return;
         SharedPreferences.Editor edit = prefs.edit().putString("base", address)
-            .remove("demoKey").remove("demoCa");
+            .putString("hostedBase", address).remove("demoKey").remove("demoCa");
         if (newServer) edit.remove("token").remove("email");
         edit.commit();
     }

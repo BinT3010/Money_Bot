@@ -38,12 +38,17 @@ final class DemoConfig {
         if (host.api.isBusy() || host.api.pending()) {
             throw new IOException("Hãy hoàn tất yêu cầu đang chờ trước khi đổi cấu hình.");
         }
+        DemoConfig config;
         try (InputStream stream = host.getContentResolver().openInputStream(uri)) {
             if (stream == null) throw new IOException("Không đọc được tệp.");
-            host.api.configure(parse(stream));
+            config = parse(stream);
         } catch (Exception e) {
             throw new IOException("Tệp cấu hình Money Bot không hợp lệ hoặc đã hết hạn.", e);
         }
+        if (ApiClient.hosted() && !config.base.startsWith("https://")) {
+            throw new IOException("Máy chủ demo cần dùng HTTPS.");
+        }
+        host.api.configure(config);
         if (host.api.token().isEmpty()) host.login();
         else host.shell();
     }

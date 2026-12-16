@@ -3,26 +3,44 @@ package com.moneyset.app;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Looper;
+import android.view.View;
+import android.widget.TextView;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Robolectric;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class ReceiptItemsTest {
+    @Test public void nullAmountDisplaysOnlyTheCategory() throws Exception {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        JSONObject item = new JSONObject().put("name", "BÁNH MÌ").put("category_id", "food")
+            .put("amount_text", JSONObject.NULL);
+        ReceiptItems.show(activity, new JSONArray().put(item));
+        ArrayList<View> matches = new ArrayList<>();
+        ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView()
+            .findViewsWithText(matches, activity.label("food"), View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, matches.size());
+        assertEquals(activity.label("food"), ((TextView) matches.get(0)).getText().toString());
+    }
+
     @Test public void legacyPendingReceiptKeepsItsServerAndKey() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
         SharedPreferences prefs = context.getSharedPreferences("moneybot", Context.MODE_PRIVATE);
@@ -71,11 +89,13 @@ public class ReceiptItemsTest {
     @Test public void itemSuggestionsSendOnlyTextAndDoNotQueueFailedResults() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
         ApiClient client = new ApiClient(context);
-        assertEquals("", client.base());
+        assertEquals(BuildConfig.HOSTED_API_BASE, client.base());
         try (MockWebServer server = new MockWebServer()) {
             server.enqueue(new MockResponse().setResponseCode(502).setBody("{\"message\":\"Try again\"}"));
             client.configure(parse(new JSONObject().put("api_base", server.url("/api").toString())));
             client.login(new JSONObject().put("token", "test-session").put("email", "demo@example.test"));
+            client = new ApiClient(context);
+            assertEquals(server.url("/api").toString(), client.base());
             AtomicReference<Object> outcome = new AtomicReference<>();
             String text = "BÁNH MÌ 25.000\nTỔNG CỘNG 25.000";
             client.classifyReceiptText(text, outcome::set, outcome::set);

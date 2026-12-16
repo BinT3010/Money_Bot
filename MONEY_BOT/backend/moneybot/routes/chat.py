@@ -62,12 +62,17 @@ def register(app, d):
         if not school_requests.acquire(blocking=False):
             raise HTTPException(429, "Dịch vụ phân loại đang bận. Hãy thử lại.")
         try:
-            settings = configured_chat_settings()
-            if settings is None:
-                raise HTTPException(503, "Máy chủ chưa bật phân loại bằng AI.")
-            return suggest_items(body.text, ChatCompletions(*settings))
-        except ValueError:
-            raise HTTPException(502, "AI chưa trả về kết quả phân loại hợp lệ. Hãy thử lại.") from None
+            try:
+                settings = configured_chat_settings()
+                if settings is None:
+                    raise HTTPException(503, "Máy chủ chưa bật phân loại bằng AI.")
+                classifier = ChatCompletions(*settings)
+            except ValueError:
+                raise HTTPException(503, "Cấu hình phân loại bằng AI chưa hợp lệ.") from None
+            try:
+                return suggest_items(body.text, classifier)
+            except ValueError:
+                raise HTTPException(502, "AI chưa trả về kết quả phân loại hợp lệ. Hãy thử lại.") from None
         finally:
             school_requests.release()
 

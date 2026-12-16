@@ -38,6 +38,42 @@ class RouteDependencies:
     sign_in_only: bool
 
 
+class HostedLoginBodyLimit:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if (scope["type"] != "http" or scope["path"] != "/api/auth/login"
+                or scope["method"] != "POST"):
+            await self.app(scope, receive, send)
+            return
+
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > 4096:
+                response = JSONResponse(status_code=413, content={"message": "Yêu cầu đăng nhập quá lớn."},
+                                        headers={"Cache-Control": "private, no-store"})
+                await response(scope, receive, send)
+                return
+            body.extend(chunk)
+            if not message.get("more_body"):
+                break
+
+        async def replay():
+            nonlocal body
+            if body is None:
+                return await receive()
+            message = {"type": "http.request", "body": bytes(body), "more_body": False}
+            body = None
+            return message
+
+        await self.app(scope, replay, send)
+
+
 def create_app(data_dir=None, today_provider=None):
     root = Path(data_dir or os.getenv("MONEYBOT_DATA", Path(__file__).resolve().parents[1] / "data")).resolve()
     root.mkdir(parents=True, exist_ok=True)
@@ -52,17 +88,23 @@ def create_app(data_dir=None, today_provider=None):
 
     if require_demo_key:
         try:
-            demo_hash = demo_access.read_hash(os.environ[demo_access.HASH_FILE_ENV])
+            demo_hash_path = os.environ[demo_access.HASH_FILE_ENV]
+            demo_access.read_hash(demo_hash_path)
         except (KeyError, OSError, ValueError):
             raise RuntimeError("The demo API requires a valid SHA-256 access key file.") from None
 
         @app.middleware("http")
         async def require_demo_key(request: Request, call_next):
             key = request.headers.get(demo_access.HEADER, "")
-            if not demo_access.matches(key, demo_hash):
-                response = JSONResponse(status_code=403, content={"message": demo_access.DENIED})
+            try:
+                demo_hash = await run_in_threadpool(demo_access.read_hash, demo_hash_path)
+            except (OSError, ValueError):
+                response = JSONResponse(status_code=503, content={"message": "Máy chủ chưa tải được mã demo."})
             else:
-                response = await call_next(request)
+                if not demo_access.matches(key, demo_hash):
+                    response = JSONResponse(status_code=403, content={"message": demo_access.DENIED})
+                else:
+                    response = await call_next(request)
             response.headers["Cache-Control"] = "private, no-store"
             response.headers["X-Robots-Tag"] = "noindex"
             return response
@@ -81,9 +123,6 @@ def create_app(data_dir=None, today_provider=None):
             if path == "/api/auth/register":
                 return JSONResponse(status_code=403, content={"message": "Tài khoản do người quản lý demo cấp."})
             if path == "/api/auth/login" and request.method == "POST":
-                length = request.headers.get("content-length", "")
-                if not length.isascii() or not length.isdecimal() or len(length) > 4 or int(length) > 4096:
-                    return JSONResponse(status_code=413, content={"message": "Yêu cầu đăng nhập quá lớn hoặc thiếu kích thước."})
                 return None
             if path.startswith("/api/") and path != "/api/health":
                 authorization = request.headers.get("authorization", "")
@@ -93,6 +132,8 @@ def create_app(data_dir=None, today_provider=None):
                         return None
                 return JSONResponse(status_code=401, content={"message": "Vui lòng đăng nhập."})
             return None
+
+        app.add_middleware(HostedLoginBodyLimit)
 
     @app.exception_handler(ValueError)
     async def bad_value(request, exc):

@@ -86,6 +86,29 @@ def test_llm_declines_redirect_and_suppresses_provider_error_content(fake_gatewa
         client.complete_json("Return JSON", "Synthetic input")
 
 
+def test_llm_accepts_json_in_an_outer_markdown_fence(fake_gateway):
+    url, _, replies = fake_gateway
+    client = ChatCompletions(url, "mock-school-model", "")
+    reply = _completion({"items": []})
+    reply["choices"][0]["message"]["content"] = '```json\n{"items": []}\n```'
+    replies.append((200, reply))
+    assert client.complete_json("Return JSON", "Synthetic input") == {"items": []}
+
+
+@pytest.mark.parametrize("key_missing", [True, False])
+def test_invalid_ai_configuration_returns_service_unavailable(tmp_path, monkeypatch, key_missing):
+    monkeypatch.setenv("MONEY_CHAT_AI_MODEL", "mock-school-model")
+    monkeypatch.setenv("MONEY_CHAT_AI_URL", "https://school.example/api" if key_missing else "ftp://school.example")
+    if key_missing:
+        monkeypatch.setenv("MONEY_CHAT_AI_KEY_FILE", str(tmp_path / "missing"))
+    client = TestClient(create_app(tmp_path / "data"))
+    auth = client.post("/api/auth/register", json={"email": "receipt@example.test", "password": "example123"})
+    headers = {"Authorization": "Bearer " + auth.json()["token"]}
+    response = client.post("/api/receipt/items", headers=headers, json={"text": "BÁNH MÌ 25.000"})
+    assert response.status_code == 503
+    assert str(tmp_path) not in response.text
+
+
 @pytest.mark.parametrize("item", [
     {"name": "BÁNH MÌ", "source_lines": [1], "amount_text": "35.000", "category_id": "food"},
     {"name": "TAM TINH", "source_lines": [2], "amount_text": "25.000", "category_id": "food"},
@@ -158,3 +181,8 @@ def test_internet_demo_requires_key_before_registration_or_body_parsing(tmp_path
         assert health.status_code == 200
         assert health.headers["Cache-Control"] == "private, no-store"
         assert client.get("/api/chat/android", headers=headers).status_code == 401
+        credential_file.write_text(hashlib.sha256(b"rotated").hexdigest(), encoding="ascii")
+        assert client.get("/api/health", headers=headers).status_code == 403
+        assert client.get("/api/health", headers={"X-MoneyBot-Demo-Key": "rotated"}).status_code == 200
+        credential_file.unlink()
+        assert client.get("/api/health", headers=headers).status_code == 503

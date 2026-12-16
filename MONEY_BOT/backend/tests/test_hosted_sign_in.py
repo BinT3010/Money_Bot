@@ -23,8 +23,11 @@ def test_hosted_sign_in_only_works_for_provisioned_accounts(tmp_path, monkeypatc
         with sqlite3.connect(accounts) as db:
             assert db.execute("SELECT count(*) FROM tokens").fetchone()[0] == 0
 
-        login = client.post("/api/auth/login", json=signin)
+        login = client.post("/api/auth/login", content=iter([
+            b'{"email":"teammate@example.test",', b'"password":"fixture-password123"}',
+        ]), headers={"Content-Type": "application/json"})
         assert login.status_code == 200
+        assert client.post("/api/auth/login", content=iter([b"x" * 3000, b"x" * 1097])).status_code == 413
         assert login.headers["Cache-Control"] == "private, no-store"
         token = login.json()["token"]
         headers = {"Authorization": "Bearer " + token}

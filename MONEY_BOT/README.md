@@ -33,10 +33,11 @@ Lần đầu trên máy khác:
 
 #### APK đăng nhập trực tiếp
 
-Bản [APK demo 2.3.1](dist/MoneyBot-debug.apk) cài được trên Android 8 trở lên
+Bản [APK demo 2.3.2](dist/MoneyBot-debug.apk) cài được trên Android 8 trở lên
 và mở thẳng màn hình đăng nhập qua HTTPS. Đăng nhập bằng email và mật khẩu do
-người vận hành cấp. APK dùng địa chỉ Cloudflare Quick Tunnel hiện tại. Nếu tạo
-lại đường hầm và đổi địa chỉ, cần build lại APK.
+người vận hành cấp. APK dùng địa chỉ Cloudflare Quick Tunnel hiện tại. Khi địa chỉ
+đổi, chọn **Mở tệp cấu hình** ở màn hình đăng nhập hoặc **Tài khoản** và mở tệp
+có `api_base` mới. Hoàn tất yêu cầu đang chờ trước khi đổi máy chủ.
 
 [Hợp đồng API](API_CONTRACT.md) mô tả đăng nhập, tải hóa đơn và phân loại từng
 món. Có thể nhập tệp [OpenAPI](openapi.json) vào công cụ kiểm thử API.
@@ -120,6 +121,7 @@ giả lập trong [examples](examples).
 |---|---|
 | Chat | Ghi chi, hỏi tổng chi theo tháng, tạo lịch hóa đơn, xem đến hạn. Thiếu trường sẽ hỏi lại; có thể sửa/hủy. |
 | Quét hóa đơn trong Chat | Bấm **Quét** để chụp ảnh, chọn PNG/JPEG/WEBP từ thư viện hoặc chọn PDF (tối đa 10 MB, PDF tối đa 5 trang). Máy chủ đọc hóa đơn và tạo bản nháp. Bấm **Xem văn bản OCR** để xem hoặc sao chép kết quả. Kiểm tra tổng tiền, ngày và danh mục rồi xác nhận để lưu khoản chi. |
+| Thông báo MoMo | Hàng chờ trên điện thoại gắn với máy chủ và tài khoản đang đăng nhập. Các mục cũ chưa gắn tài khoản được giữ riêng. Tin mới chỉ được lưu khi đã đăng nhập, và mục đã gửi thành công được lấy ra khỏi hàng chờ kể cả sau khi thử lại. |
 | Nhập giọng nói | Dùng dịch vụ nhận giọng nói có trên thiết bị Android; nếu máy không hỗ trợ, nhập bàn phím. Dịch vụ của thiết bị có thể cần mạng. |
 | Thống kê | Xem theo tháng, tổng tiền và phân bố sáu danh mục kèm câu cảnh báo của server; biểu đồ cột và bảng 6 tháng gần nhất (tổng, số giao dịch, chi theo danh mục) lấy từ `/api/summary/history`; thêm/sửa/xóa khoản chi rồi màn hình tự làm mới. Khoản đã liên kết hóa đơn được khóa sửa/xóa để giữ nhất quán. |
 | Ngân sách | Lưu ngân sách tổng, hạn mức từng danh mục, mốc cảnh báo 1–99%. Để trống hạn mức khác với đặt 0. Trạng thái từng danh mục (chưa đặt, trong hạn mức, sắp đạt theo mốc, đúng 100%, vượt) và câu thông báo lấy nguyên từ server. Đề xuất lấy ba tháng trước, hiển thị căn cứ (bảng lịch sử, trung bình, A, B, hệ số B/A, phần chưa phân bổ hoặc dữ liệu còn thiếu), chỉ điền vào ô và cần xác nhận lưu. |
