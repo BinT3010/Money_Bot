@@ -12,7 +12,8 @@ from typing import Callable
 from typing import Annotated
 
 from fastapi import FastAPI, Depends, Header, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -184,7 +185,39 @@ def create_app(data_dir=None, today_provider=None):
                            engine=engine, snapshot=snapshot, sign_in_only=sign_in_only)
     for module in (auth_routes, chat, transactions, budget, bills):
         module.register(app, deps)
+    mount_web(app, sign_in_only=sign_in_only or require_demo_key)
     return app
+
+
+WEB_DIR = Path(__file__).resolve().parents[2] / "web"
+
+
+class WebFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; object-src 'none'; base-uri 'none'; "
+            "frame-ancestors 'none'; form-action 'self'"
+        )
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+def mount_web(app, web_dir=WEB_DIR, *, sign_in_only=False):
+    if not Path(web_dir).is_dir():
+        return
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/web", include_in_schema=False)
+    def web_root():
+        return RedirectResponse("/web/")
+
+    @app.get("/web/config.json", include_in_schema=False)
+    def web_config():
+        return JSONResponse({"registration": not sign_in_only}, headers={"Cache-Control": "no-store"})
+
+    app.mount("/web", WebFiles(directory=web_dir, html=True), name="web")
 
 
 app = create_app()
