@@ -40,6 +40,31 @@ def test_bare_web_path_redirects_to_index(client):
     assert response.headers['location'] == '/web/'
 
 
+def test_appearance_is_private_and_persists_across_sessions(client):
+    endpoint = '/api/auth/appearance'
+    assert client.get(endpoint).status_code == 401
+    assert client.put(endpoint, json={'theme': 'green'}).status_code == 401
+    first = {'email': 'theme-owner@example.test', 'password': 'DemoOwner123'}
+    second = {'email': 'theme-other@example.test', 'password': 'DemoOther123'}
+
+    def credentials(path, body):
+        response = client.post('/api/auth/' + path, json=body)
+        assert response.status_code == 200
+        return {'Authorization': 'Bearer ' + response.json()['token']}
+
+    owner = credentials('register', first)
+    other = credentials('register', second)
+    response = client.get(endpoint, headers=owner)
+    assert response.json() == {'theme': 'android'}
+    assert response.headers['Cache-Control'] == 'no-store'
+    assert client.put(endpoint, headers=owner, json={'theme': 'custom'}).status_code == 422
+    assert client.put(endpoint, headers=owner, json={'theme': 'green'}).json() == {'theme': 'green'}
+    assert client.get(endpoint, headers=other).json() == {'theme': 'android'}
+    assert client.post('/api/auth/logout', headers=owner).status_code == 200
+    assert client.get(endpoint, headers=owner).status_code == 401
+    assert client.get(endpoint, headers=credentials('login', first)).json() == {'theme': 'green'}
+
+
 @pytest.mark.parametrize('name', SCREENS)
 def test_every_registered_screen_module_is_served(client, name):
     response = client.get(f'/web/js/screens/{name}.js')

@@ -21,6 +21,10 @@ class Auth:
                 CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,salt TEXT,password TEXT);
                 CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY,user_id TEXT,expires INTEGER);
                 CREATE TABLE IF NOT EXISTS failures(email TEXT PRIMARY KEY,count INTEGER,until INTEGER);
+                CREATE TABLE IF NOT EXISTS appearance(
+                    user_id TEXT PRIMARY KEY REFERENCES users(id),
+                    theme TEXT NOT NULL CHECK(theme IN ('android','green'))
+                );
             """)
 
     @contextmanager
@@ -89,6 +93,18 @@ class Auth:
     def logout(self, token):
         with self.db() as db:
             db.execute("DELETE FROM tokens WHERE hash=?", (hashlib.sha256(token.encode()).hexdigest(),))
+
+    def theme(self, uid):
+        with self.db() as db:
+            row = db.execute("SELECT theme FROM appearance WHERE user_id=?", (uid,)).fetchone()
+        return row["theme"] if row else "android"
+
+    def set_theme(self, uid, theme):
+        with self.db() as db:
+            db.execute("""
+                INSERT INTO appearance(user_id, theme) VALUES (?,?)
+                ON CONFLICT(user_id) DO UPDATE SET theme=excluded.theme
+            """, (uid, theme))
 
     def change(self, uid, old, new):
         self.check_password(new)

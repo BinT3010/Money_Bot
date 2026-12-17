@@ -11,8 +11,9 @@ Bản web dùng cùng tài khoản, API và SQLite với Android. Bản nháp ch
 có phiên riêng. Demo từ xa dùng tài khoản được cấp trước và có thể mở trên
 điện thoại hoặc máy tính.
 
-Web mặc định dùng giao diện Android. Có thể đổi sang giao diện xanh lá ở
-trang đăng nhập hoặc mục Tài khoản. Lựa chọn được lưu trong trình duyệt.
+Web mặc định dùng giao diện Android. Sau khi đăng nhập, chọn **Giao diện**
+trong mục **Tài khoản** để chuyển sang giao diện xanh lá. Lựa chọn được lưu
+theo tài khoản và áp dụng khi đăng nhập trên trình duyệt khác.
 
 Sau khi quét, nút **Xem và phân loại từng món** mở văn bản OCR để duyệt trước
 khi gửi cho AI của trường. AI gợi ý danh mục cho từng món, kể cả khi hóa đơn

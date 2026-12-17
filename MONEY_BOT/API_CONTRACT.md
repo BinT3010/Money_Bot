@@ -11,6 +11,7 @@ request schemas. A local server also serves interactive API documentation at
 | POST | `/api/auth/login` |
 | POST | `/api/auth/logout` |
 | POST | `/api/auth/change-password` |
+| GET, PUT | `/api/auth/appearance` |
 | GET | `/api/categories` |
 | GET | `/api/bills` |
 | POST | `/api/bills` |
