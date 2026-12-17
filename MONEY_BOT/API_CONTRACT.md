@@ -70,7 +70,9 @@ can retain verified items when other suggestions have invalid evidence.
 Expenses are saved through the explicit chat confirmation action.
 
 The classification endpoint returns `503` when the service configuration is
-missing or invalid and `502` when the provider fails or returns data with no verifiable suggestions.
+missing or invalid and `502` for provider failures, invalid response formats,
+or a response where every proposed item fails verification. A valid empty list
+means the provider found no identifiable line items.
 
 See the [demo instructions](README.md#build-apk-cho-máy-chủ-https) for Android
 installation and hosted account provisioning.
