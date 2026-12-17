@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Smart Money Bot mascot">
+  <defs>
+    <clipPath id="mb-frame">
+      <rect width="200" height="200" rx="44"/>
+    </clipPath>
+    <linearGradient id="mb-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#ECFDF5"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#mb-frame)">
+    <rect width="200" height="200" fill="url(#mb-bg)"/>
+    <!-- Back hair (from MONEY_BOT/android/app/src/main/res/drawable/mascot.xml) -->
+    <path fill="#8B7CF6" d="M20,95 a80,80 0 1,0 160,0 a80,80 0 1,0 -160,0"/>
+    <!-- Hoodie -->
+    <path fill="#FFFFFF" stroke="#34D399" stroke-width="4" d="M46,200 Q52,160 100,160 Q148,160 154,200 Z"/>
+    <!-- Face -->
+    <path fill="#FFE4D6" d="M42,110 a58,58 0 1,0 116,0 a58,58 0 1,0 -116,0"/>
+    <!-- Bangs -->
+    <path fill="#9F8CFA" d="M42,104 Q46,44 100,40 Q154,44 158,104 Q142,80 122,82 Q112,62 100,80 Q88,62 76,84 Q58,78 42,104 Z"/>
+    <!-- Headphones -->
+    <path fill="none" stroke="#34D399" stroke-width="9" stroke-linecap="round" d="M30,112 Q28,26 100,26 Q172,26 170,112"/>
+    <path fill="#10B981" d="M18,118 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0"/>
+    <path fill="#10B981" d="M150,118 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0"/>
+    <!-- Eyes -->
+    <path fill="#4C3A9E" d="M69,120 a9,12 0 1,0 18,0 a9,12 0 1,0 -18,0"/>
+    <path fill="#4C3A9E" d="M113,120 a9,12 0 1,0 18,0 a9,12 0 1,0 -18,0"/>
+    <path fill="#FFFFFF" d="M72,115 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"/>
+    <path fill="#FFFFFF" d="M116,115 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"/>
+    <!-- Blush -->
+    <path fill="#FFB4C6" fill-opacity="0.8" d="M54,140 a8,6 0 1,0 16,0 a8,6 0 1,0 -16,0"/>
+    <path fill="#FFB4C6" fill-opacity="0.8" d="M130,140 a8,6 0 1,0 16,0 a8,6 0 1,0 -16,0"/>
+    <!-- Smile -->
+    <path fill="none" stroke="#C2410C" stroke-width="3" stroke-linecap="round" d="M90,144 Q100,154 110,144"/>
+  </g>
+</svg>

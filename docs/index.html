@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Money Bot — Confirmation-First Personal Expense Assistant</title>
+  <meta name="description" content="Smart Money Bot is a personal expense assistant built with Android Java and Python FastAPI: Vietnamese chat capture, local ONNX receipt OCR, 6-category classification, deterministic budgets, and recurring bills with explicit confirmation.">
+  <meta name="theme-color" content="#4F46E5">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Smart Money Bot — Expense Tracking That Asks Before It Saves">
+  <meta property="og:description" content="Android Java + Python FastAPI. Vietnamese chat, local RapidOCR receipts &amp; PDFs, 3-month budget suggestions, and recurring bills backed by isolated per-account SQLite.">
+  <meta property="og:image" content="./landing/mascot.svg">
+  <link rel="icon" type="image/svg+xml" href="./landing/mascot.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./landing/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Smart Money Bot home">
+        <img class="brand-mark" src="./landing/mascot.svg" alt="" width="34" height="34">
+        <span class="brand-text">
+          <strong>Smart Money Bot</strong>
+          <small data-i18n="brand.sub">CSC10014 · Group 6</small>
+        </span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#formula" data-i18n="nav.formula">Budget Math</a>
+        <a href="#architecture" data-i18n="nav.arch">Architecture</a>
+        <a href="#api" data-i18n="nav.api">API</a>
+        <a href="#quickstart" data-i18n="nav.start">Quick Start</a>
+        <a href="#scope" data-i18n="nav.scope">Scope</a>
+        <a href="#team" data-i18n="nav.team">Team</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VI</button>
+        </div>
+        <a class="btn btn-sm btn-ghost nav-gh" href="https://github.com/BinT3010/Money_Bot" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Toggle menu">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-mobile" id="mobileNav" aria-label="Mobile navigation" hidden>
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#formula" data-i18n="nav.formula">Budget Math</a>
+      <a href="#architecture" data-i18n="nav.arch">Architecture</a>
+      <a href="#api" data-i18n="nav.api">API</a>
+      <a href="#quickstart" data-i18n="nav.start">Quick Start</a>
+      <a href="#scope" data-i18n="nav.scope">Scope</a>
+      <a href="#team" data-i18n="nav.team">Team</a>
+      <a href="https://github.com/BinT3010/Money_Bot" target="_blank" rel="noopener noreferrer" data-i18n="nav.repo">View on GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span data-i18n="hero.eyebrow">Android Java · Python FastAPI · Local ONNX OCR</span>
+          </div>
+          <h1 data-i18n="hero.title">Expense tracking that asks before it saves.</h1>
+          <p class="hero-lead" data-i18n="hero.lead">
+            Capture Vietnamese chat messages, receipt photos, PDFs, or MoMo debit alerts as editable drafts. Every VND total, budget limit, warning, and recurring bill lives in one FastAPI backend — nothing is persisted until you confirm.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#quickstart">
+              <span data-i18n="hero.ctaStart">Run Locally</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-secondary" href="#preview" id="focusPreviewBtn" data-i18n="hero.ctaPreview">Try Interactive Preview</a>
+            <a class="btn btn-link" href="https://github.com/BinT3010/Money_Bot/blob/main/MONEY_BOT/dist/MoneyBot-debug.apk" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaApk">Debug APK ↗</a>
+          </div>
+
+          <dl class="hero-facts">
+            <div class="fact">
+              <dt class="mono">6</dt>
+              <dd data-i18n="hero.fact1">Fixed category codes, integer VND only</dd>
+            </div>
+            <div class="fact">
+              <dt class="mono">Draft → OK</dt>
+              <dd data-i18n="hero.fact2">Explicit confirm + Idempotency-Key</dd>
+            </div>
+            <div class="fact">
+              <dt class="mono">Local OCR</dt>
+              <dd data-i18n="hero.fact3">RapidOCR ONNX for images &amp; PDFs</dd>
+            </div>
+            <div class="fact">
+              <dt class="mono">1 DB / acct</dt>
+              <dd data-i18n="hero.fact4">Isolated SQLite · Asia/Ho_Chi_Minh</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- INTERACTIVE ANDROID PREVIEW -->
+        <div class="hero-stage" id="preview">
+          <div class="preview-caption">
+            <span class="badge badge-neutral" data-i18n="preview.badge">Interactive preview · Sample data only · No backend calls</span>
+          </div>
+          <div class="phone-frame" aria-label="Interactive Smart Money Bot Android preview">
+            <div class="phone-notch" aria-hidden="true">
+              <span class="phone-time mono">09:41</span>
+              <span class="phone-cam"></span>
+              <span class="phone-sig mono">VND · UTC+7</span>
+            </div>
+            <div class="phone-app">
+              <div class="app-topbar">
+                <h2 class="app-title" id="phoneTitle">Thêm khoản chi</h2>
+                <button type="button" class="app-refresh" id="phoneResetBtn" data-i18n="preview.refresh">Reset</button>
+              </div>
+              <div class="app-status" id="phoneStatus" role="status" aria-live="polite" hidden></div>
+              <div class="app-screen" id="phoneScreen" tabindex="0"></div>
+              <nav class="app-bottom-nav" role="tablist" aria-label="App preview tabs">
+                <button type="button" class="app-tab is-active" role="tab" aria-selected="true" data-tab="chat">
+                  <svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                  <span>Thêm chi</span>
+                </button>
+                <button type="button" class="app-tab" role="tab" aria-selected="false" data-tab="stats">
+                  <svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                  <span>Thống kê</span>
+                </button>
+                <button type="button" class="app-tab" role="tab" aria-selected="false" data-tab="budget">
+                  <svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 1 0 10 10h-10V2Z"/></svg>
+                  <span>Ngân sách</span>
+                </button>
+                <button type="button" class="app-tab" role="tab" aria-selected="false" data-tab="bills">
+                  <svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 3h16v18l-3-2-2.5 2L12 19l-2.5 2L7 19l-3 2V3Z"/></svg>
+                  <span>Hóa đơn</span>
+                </button>
+                <button type="button" class="app-tab" role="tab" aria-selected="false" data-tab="account">
+                  <svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 20a8 8 0 0 1 16 0"/></svg>
+                  <span>Tài khoản</span>
+                </button>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE FEATURES BENTO -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-kicker" data-i18n="feat.kicker">Core Capabilities</p>
+          <h2 data-i18n="feat.title">Built for messy, everyday spending.</h2>
+          <p class="section-desc" data-i18n="feat.desc">
+            Designed around four real bottlenecks: tedious manual entry, ungrounded budgets, overlapping recurring bills, and automatic inputs that can be wrong.
+          </p>
+        </div>
+
+        <div class="bento">
+          <!-- Card 1: Capture & OCR -->
+          <article class="card bento-wide reveal">
+            <div class="card-head">
+              <span class="ic-box ic-indigo" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 12h10M9 8h6M9 16h4"/></svg>
+              </span>
+              <span class="mono card-tag" data-i18n="feat.c1.tag">P1 · Capture &amp; OCR</span>
+            </div>
+            <h3 data-i18n="feat.c1.title">Chat, scan receipts, or queue MoMo alerts</h3>
+            <p data-i18n="feat.c1.body">
+              Send short Vietnamese sentences across four explicit intents — record an expense, query monthly totals, create a recurring bill, or list due bills — or attach a photo, gallery image, or PDF. Local RapidOCR runs on-server with no AI API key required.
+            </p>
+            <ul class="pill-list">
+              <li class="mono">PNG · JPEG · WEBP · PDF</li>
+              <li class="mono" data-i18n="feat.c1.p2">≤ 10 MB · ≤ 5 PDF pages</li>
+              <li class="mono" data-i18n="feat.c1.p3">Optional LLM item split</li>
+              <li class="mono" data-i18n="feat.c1.p4">MoMo debit draft queue</li>
+            </ul>
+            <div class="intent-grid">
+              <div class="intent-chip">
+                <code class="mono">record_expense</code>
+                <span>“ăn trưa 45k; cửa hàng: Cơm tấm”</span>
+              </div>
+              <div class="intent-chip">
+                <code class="mono">query_spending</code>
+                <span>“tổng chi tháng 11/2026”</span>
+              </div>
+              <div class="intent-chip">
+                <code class="mono">create_recurring_bill</code>
+                <span>“tạo hóa đơn tiền mạng 200k ngày 15…”</span>
+              </div>
+              <div class="intent-chip">
+                <code class="mono">list_due_bills</code>
+                <span>“xem hóa đơn đến hạn”</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Confirmation & Safety -->
+          <article class="card bento-tall reveal">
+            <div class="card-head">
+              <span class="ic-box ic-emerald" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 7v6c0 5 3.4 7.8 8 9 4.6-1.2 8-4 8-9V7l-8-4Zm-3 9 2 2 4-4"/></svg>
+              </span>
+              <span class="mono card-tag" data-i18n="feat.c2.tag">P4 · Guardrails</span>
+            </div>
+            <h3 data-i18n="feat.c2.title">AI proposes. You confirm.</h3>
+            <p data-i18n="feat.c2.body">
+              Parsers and OCR never receive write permission to the database. Every draft is versioned, validated again at write time, and committed inside one atomic transaction.
+            </p>
+            <ol class="pipeline">
+              <li>
+                <span class="pipe-num mono">01</span>
+                <div>
+                  <strong data-i18n="feat.c2.s1t">Unverified input</strong>
+                  <span data-i18n="feat.c2.s1d">Chat text, OCR scan, or parsed MoMo debit (no raw text stored).</span>
+                </div>
+              </li>
+              <li>
+                <span class="pipe-num mono">02</span>
+                <div>
+                  <strong data-i18n="feat.c2.s2t">Versioned draft</strong>
+                  <span data-i18n="feat.c2.s2d">Carries id + version; missing dates, foreign currency, or competing totals block confirmation.</span>
+                </div>
+              </li>
+              <li>
+                <span class="pipe-num mono">03</span>
+                <div>
+                  <strong data-i18n="feat.c2.s3t">Idempotent confirm</strong>
+                  <span data-i18n="feat.c2.s3d">Reuses Idempotency-Key across retries so double-taps or dropped networks never duplicate a row.</span>
+                </div>
+              </li>
+              <li>
+                <span class="pipe-num mono">04</span>
+                <div>
+                  <strong data-i18n="feat.c2.s4t">Atomic SQLite write</strong>
+                  <span data-i18n="feat.c2.s4d">One store transaction updates your account’s isolated ledger.</span>
+                </div>
+              </li>
+            </ol>
+          </article>
+
+          <!-- Card 3: 6 Categories -->
+          <article class="card reveal">
+            <div class="card-head">
+              <span class="ic-box ic-sky" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.85"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.85"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.85"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.85"/></svg>
+              </span>
+              <span class="mono card-tag" data-i18n="feat.c3.tag">Taxonomy</span>
+            </div>
+            <h3 data-i18n="feat.c3.title">Six stable category codes</h3>
+            <p data-i18n="feat.c3.body">
+              Each transaction holds one primary category. Store names stay separate from descriptions and never drive classification on their own.
+            </p>
+            <ul class="cat-list">
+              <li><span class="swatch" style="--c:#4F46E5"></span><code class="mono">food</code><span data-i18n="cat.food">Ăn uống · Food &amp; drinks</span></li>
+              <li><span class="swatch" style="--c:#0EA5E9"></span><code class="mono">shopping</code><span data-i18n="cat.shopping">Tiêu dùng/Mua sắm · Shopping</span></li>
+              <li><span class="swatch" style="--c:#10B981"></span><code class="mono">transport</code><span data-i18n="cat.transport">Đi lại · Transport</span></li>
+              <li><span class="swatch" style="--c:#F59E0B"></span><code class="mono">utilities</code><span data-i18n="cat.utilities">Hóa đơn tiện ích · Utilities</span></li>
+              <li><span class="swatch" style="--c:#EC4899"></span><code class="mono">entertainment</code><span data-i18n="cat.entertainment">Giải trí · Entertainment</span></li>
+              <li><span class="swatch" style="--c:#64748B"></span><code class="mono">other</code><span data-i18n="cat.other">Khác · Other</span></li>
+            </ul>
+          </article>
+
+          <!-- Card 4: Budgets & Alerts -->
+          <article class="card reveal">
+            <div class="card-head">
+              <span class="ic-box ic-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+              </span>
+              <span class="mono card-tag" data-i18n="feat.c4.tag">P2 · Budgets &amp; Stats</span>
+            </div>
+            <h3 data-i18n="feat.c4.title">Clear thresholds, zero divide-by-zero</h3>
+            <p data-i18n="feat.c4.body">
+              Configure an early-warning threshold from 1–99%. Leaving a category blank (unset) is distinct from setting 0 VND, where any positive spend immediately flags OVER. The server rejects limits whose sum exceeds the total budget.
+            </p>
+            <div class="state-strip">
+              <span class="st-pill st-unset mono">UNSET</span>
+              <span class="st-pill st-ok mono">NORMAL</span>
+              <span class="st-pill st-warn mono">WARNING</span>
+              <span class="st-pill st-reach mono">REACHED</span>
+              <span class="st-pill st-over mono">OVER</span>
+            </div>
+            <p class="card-note" data-i18n-html="feat.c4.note">
+              Statistics displays native Canvas donut and 6-month bar charts directly from <code class="mono">/api/summary</code> and <code class="mono">/api/summary/history</code>.
+            </p>
+          </article>
+
+          <!-- Card 5: Recurring Bills -->
+          <article class="card bento-full reveal">
+            <div class="bento-split">
+              <div>
+                <div class="card-head">
+                  <span class="ic-box ic-rose" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.85"/><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18M8 14h4M8 18h7"/></svg>
+                  </span>
+                  <span class="mono card-tag" data-i18n="feat.c5.tag">P3 · Recurring Bills</span>
+                </div>
+                <h3 data-i18n="feat.c5.title">Recurring schedules &amp; obligation reconciliation</h3>
+                <p data-i18n="feat.c5.body">
+                  Create, edit, stop, or resume monthly schedules (days 1–31; day 31 clamps cleanly to the end of shorter months). Mark a period paid with the actual amount paid — or link an already-recorded utilities expense so you never double-charge. Linked transactions are locked from editing/deleting to preserve consistency.
+                </p>
+              </div>
+              <div class="bill-facts">
+                <div class="bill-fact">
+                  <strong class="mono">50 / page</strong>
+                  <span data-i18n="feat.c5.f1">Paginated periods (12-month default + full history toggle)</span>
+                </div>
+                <div class="bill-fact">
+                  <strong class="mono">3 · 1 · 0d</strong>
+                  <span data-i18n="feat.c5.f2">Due reminders computed on open/refresh (no background push)</span>
+                </div>
+                <div class="bill-fact">
+                  <strong class="mono">ENOUGH / SHORT</strong>
+                  <span data-i18n="feat.c5.f3">Reconciles unpaid window vs. remaining budget; older debt stays separate</span>
+                </div>
+                <div class="bill-fact">
+                  <strong class="mono" data-i18n="feat.c5.f4k">Link existing</strong>
+                  <span data-i18n="feat.c5.f4">Attach a prior utilities expense without recording a second write</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE BUDGET FORMULA -->
+    <section class="section section-tinted" id="formula">
+      <div class="container">
+        <div class="formula-grid reveal">
+          <div class="formula-copy">
+            <p class="section-kicker" data-i18n="form.kicker">Computational Thinking · §3.7</p>
+            <h2 data-i18n="form.title">AI reads inputs. Deterministic math owns your money.</h2>
+            <p data-i18n="form.desc">
+              When you have at least three full months of prior history and a total monthly budget, Smart Money Bot suggests category limits with a transparent basis — filling form inputs only until you choose to save.
+            </p>
+            <div class="math-box" aria-label="Budget suggestion formula">
+              <div class="math-eq mono">
+                L<sub>i</sub> = &lfloor; x&#772;<sub>i</sub> &middot; min(1, B / A) &rfloor;
+              </div>
+              <dl class="math-legend">
+                <div>
+                  <dt class="mono">x&#772;<sub>i</sub></dt>
+                  <dd data-i18n="form.lx">3-month average spend for category i (empty months count as 0)</dd>
+                </div>
+                <div>
+                  <dt class="mono">A</dt>
+                  <dd data-i18n-html="form.la">Sum of all six category averages (&Sigma; x&#772;<sub>i</sub>)</dd>
+                </div>
+                <div>
+                  <dt class="mono">B</dt>
+                  <dd data-i18n="form.lb">Your entered total monthly budget (B &gt; 0)</dd>
+                </div>
+                <div>
+                  <dt class="mono">&lfloor;&middot;&rfloor;</dt>
+                  <dd data-i18n-html="form.lf">Floored to integer VND so &Sigma; L<sub>i</sub> never exceeds B; remainder shown separately</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="formula-lab card">
+            <div class="lab-top">
+              <div>
+                <h3 data-i18n="form.labTitle">Try the scaling rule</h3>
+                <p class="lab-sub" data-i18n="form.labSub">Illustrative 3-month sample averages (A = 6,320,000 đ). Drag B below or above A.</p>
+              </div>
+              <span class="badge badge-indigo mono" id="labFactorBadge">B/A = 0.7911</span>
+            </div>
+
+            <label class="slider-label" for="labBudgetSlider">
+              <span data-i18n="form.budgetLabel">Total monthly budget (B)</span>
+              <strong class="mono funds-text" id="labBudgetValue">5,000,000 đ</strong>
+            </label>
+            <input type="range" id="labBudgetSlider" class="range-input" min="2000000" max="10000000" step="100000" value="5000000">
+            <div class="slider-ticks mono">
+              <span>2,000,000 đ</span>
+              <span>A = 6,320,000 đ</span>
+              <span>10,000,000 đ</span>
+            </div>
+
+            <div class="lab-rows" id="labRows"></div>
+
+            <div class="lab-summary">
+              <div>
+                <span data-i18n="form.sumA">History sum (A)</span>
+                <strong class="mono" id="labSumA">6,320,000 đ</strong>
+              </div>
+              <div>
+                <span data-i18n-html="form.sumAlloc">Allocated (&Sigma; L<sub>i</sub>)</span>
+                <strong class="mono" id="labSumAlloc">4,999,997 đ</strong>
+              </div>
+              <div>
+                <span data-i18n="form.sumRem">Unallocated</span>
+                <strong class="mono funds-text" id="labSumRem">3 đ</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DARK BAND: ARCHITECTURE & API -->
+    <section class="section section-dark" id="architecture">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-kicker kicker-light" data-i18n="arch.kicker">System Architecture</p>
+          <h2 data-i18n="arch.title">One source of financial truth.</h2>
+          <p class="section-desc" data-i18n="arch.desc">
+            The Android client formats currency, renders native charts, and collects input. Every calculation, policy threshold, classification, and write stays on the Python FastAPI server.
+          </p>
+        </div>
+
+        <div class="arch-diagram reveal" role="region" aria-label="Architecture diagram">
+          <div class="arch-node">
+            <div class="arch-label mono">MONEY_BOT/android</div>
+            <h3 data-i18n="arch.n1t">Android Java Client</h3>
+            <p data-i18n="arch.n1d">Pure Java (no Kotlin). minSdk 26 (Android 8+), targetSdk 34, Gradle 8.9, AGP 8.7.3. Native Canvas charts, draft editor, pending-request store, optional MoMo listener.</p>
+            <div class="arch-pills mono">
+              <span>Zero local totals</span>
+              <span>HttpURLConnection</span>
+              <span>0 runtime deps</span>
+            </div>
+          </div>
+
+          <div class="arch-arrow" aria-hidden="true">
+            <span class="mono">HTTPS · JSON · Multipart</span>
+            <svg viewBox="0 0 64 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12h56m-7-6 7 6-7 6M11 6l-7 6 7 6"/></svg>
+            <span class="mono">Bearer + Idempotency-Key</span>
+          </div>
+
+          <div class="arch-node arch-node-core">
+            <div class="arch-label mono">MONEY_BOT/backend/moneybot</div>
+            <h3 data-i18n="arch.n2t">FastAPI Backend</h3>
+            <p data-i18n="arch.n2d">Python 3.12, FastAPI, Uvicorn, Pydantic v2. Owns auth, chat parser, keyword classifier, RapidOCR (ONNX) + pypdfium2, budgets, alerts, bills, and validation.</p>
+            <div class="arch-pills mono">
+              <span>rapidocr-onnxruntime</span>
+              <span>pypdfium2</span>
+              <span>OpenAPI /docs</span>
+            </div>
+          </div>
+
+          <div class="arch-arrow" aria-hidden="true">
+            <span class="mono">Atomic tx</span>
+            <svg viewBox="0 0 64 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12h56m-7-6 7 6-7 6"/></svg>
+            <span class="mono">Per account</span>
+          </div>
+
+          <div class="arch-stack">
+            <div class="arch-node">
+              <div class="arch-label mono">backend/data/</div>
+              <h3 data-i18n="arch.n3t">Isolated SQLite</h3>
+              <p data-i18n-html="arch.n3d"><code>accounts.sqlite3</code> stores credentials/tokens; each account gets its own financial SQLite database.</p>
+            </div>
+            <div class="arch-node arch-node-opt">
+              <div class="arch-label mono" data-i18n="arch.n4l">Optional · Server-only key</div>
+              <h3 data-i18n="arch.n4t">External LLM Gateway</h3>
+              <p data-i18n-html="arch.n4d">Opt-in Chat Completions endpoint for receipt line-item suggestions (<code>POST /api/receipt/items</code>). Keys stay outside the repo.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="invariants-bar reveal" aria-label="Data invariants">
+          <span class="inv-label" data-i18n="arch.inv">Invariants:</span>
+          <code class="mono">int VND (1..10¹²)</code>
+          <code class="mono">date: yyyy-MM-dd</code>
+          <code class="mono">month: yyyy-MM</code>
+          <code class="mono">tz: Asia/Ho_Chi_Minh</code>
+          <code class="mono">6 category codes</code>
+          <code class="mono">errors: {"message": ...}</code>
+        </div>
+
+        <!-- API EXPLORER -->
+        <div class="api-block reveal" id="api">
+          <div class="api-head">
+            <div>
+              <p class="section-kicker kicker-light" data-i18n="api.kicker">HTTP Contract · 25 Endpoints</p>
+              <h3 data-i18n="api.title">REST API at a glance</h3>
+            </div>
+            <div class="api-links">
+              <a class="btn btn-sm btn-dark-outline" href="https://github.com/BinT3010/Money_Bot/blob/main/MONEY_BOT/API_CONTRACT.md" target="_blank" rel="noopener noreferrer">API_CONTRACT.md ↗</a>
+              <a class="btn btn-sm btn-dark-outline" href="https://github.com/BinT3010/Money_Bot/blob/main/MONEY_BOT/openapi.json" target="_blank" rel="noopener noreferrer">openapi.json ↗</a>
+            </div>
+          </div>
+
+          <div class="api-filters" role="tablist" aria-label="Filter API endpoints">
+            <button type="button" class="filter-btn is-active" role="tab" aria-selected="true" data-api-group="all" data-i18n="api.gAll">All (25)</button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-api-group="core" data-i18n="api.gCore">Core &amp; Auth (6)</button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-api-group="chat" data-i18n="api.gChat">Chat &amp; OCR (5)</button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-api-group="tx" data-i18n="api.gTx">Transactions (4)</button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-api-group="budget" data-i18n="api.gBudget">Budget &amp; Stats (5)</button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-api-group="bills" data-i18n="api.gBills">Bills (5)</button>
+          </div>
+
+          <div class="api-table-wrap">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="api.colMethod">Method</th>
+                  <th scope="col" data-i18n="api.colPath">Path</th>
+                  <th scope="col" data-i18n="api.colDesc">Purpose</th>
+                </tr>
+              </thead>
+              <tbody id="apiTableBody"></tbody>
+            </table>
+          </div>
+          <p class="api-footnote" data-i18n-html="api.footnote">
+            Authenticated calls require <code class="mono">Authorization: Bearer &lt;token&gt;</code>. Chat actions and receipt uploads require an <code class="mono">Idempotency-Key</code> (reused on retry). Local servers expose interactive Swagger docs at <code class="mono">/docs</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK START -->
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-kicker" data-i18n="qs.kicker">Quick Start</p>
+          <h2 data-i18n="qs.title">Run locally in minutes.</h2>
+          <p class="section-desc" data-i18n-html="qs.desc">
+            Requires Python 3.12 x64 (or <code>uv</code>; Python 3.13+ is not yet supported by <code>rapidocr-onnxruntime</code>). For Android builds, install JDK 17, Android SDK Platform 35, and Build Tools 34.0.0.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card card reveal">
+            <span class="step-num mono">01</span>
+            <h3 data-i18n="qs.s1t">Start the FastAPI backend</h3>
+            <p data-i18n-html="qs.s1d">From the <code>MONEY_BOT</code> folder on Windows PowerShell. After installing dependencies, chat, classification, and OCR run locally with no AI API key.</p>
+            <div class="code-block">
+              <pre class="mono"><code>cd MONEY_BOT
+powershell -ExecutionPolicy Bypass -File .\scripts\SETUP.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\START.ps1</code></pre>
+              <button type="button" class="copy-btn" data-copy="cd MONEY_BOT&#10;powershell -ExecutionPolicy Bypass -File .\scripts\SETUP.ps1&#10;powershell -ExecutionPolicy Bypass -File .\scripts\START.ps1" data-i18n="qs.copy">Copy</button>
+            </div>
+            <p class="step-meta" data-i18n-html="qs.s1m">Verify at <code class="mono">http://127.0.0.1:8080/api/health</code> and explore <code class="mono">/docs</code>.</p>
+          </article>
+
+          <article class="step-card card reveal">
+            <span class="step-num mono">02</span>
+            <h3 data-i18n="qs.s2t">Build &amp; connect Android (8.0+)</h3>
+            <p data-i18n-html="qs.s2d">Build the debug APK with Gradle, or inspect the prebuilt debug APK in the repo. For an emulator, load a JSON config file with <code>10.0.2.2</code>; for real phones, use HTTPS.</p>
+            <div class="code-block">
+              <pre class="mono"><code>cd MONEY_BOT/android
+sh gradlew assembleDebug
+# Or pin a hosted HTTPS endpoint:
+sh gradlew assembleDebug -PmoneybotHostedApiBase=https://demo.example.com/api</code></pre>
+              <button type="button" class="copy-btn" data-copy="cd MONEY_BOT/android&#10;sh gradlew assembleDebug" data-i18n="qs.copy">Copy</button>
+            </div>
+            <p class="step-meta" data-i18n-html="qs.s2m">Emulator config: <code class="mono">{"api_base":"http://10.0.2.2:8080/api"}</code> · No pre-seeded demo account.</p>
+          </article>
+
+          <article class="step-card card reveal">
+            <span class="step-num mono">03</span>
+            <h3 data-i18n="qs.s3t">Run isolated verification</h3>
+            <p data-i18n="qs.s3d">All automated tests run against a temporary database so user data is never touched. Output verification artifacts outside the repository.</p>
+            <div class="code-block">
+              <pre class="mono"><code># Full cross-platform verifier (Python + eval + Android):
+python MONEY_BOT/scripts/verify.py --out /tmp/money-verification
+
+# Or backend + strict evaluation only:
+cd MONEY_BOT/backend
+python -m pytest -q</code></pre>
+              <button type="button" class="copy-btn" data-copy="python MONEY_BOT/scripts/verify.py --out /tmp/money-verification" data-i18n="qs.copy">Copy</button>
+            </div>
+            <p class="step-meta" data-i18n-html="qs.s3m">See <a href="https://github.com/BinT3010/Money_Bot/blob/main/MONEY_BOT/README.md" target="_blank" rel="noopener noreferrer">MONEY_BOT/README.md</a> for TLS/remote demo instructions.</p>
+          </article>
+        </div>
+
+        <!-- REPO LAYOUT -->
+        <div class="repo-layout card reveal">
+          <div class="repo-layout-head">
+            <h3 data-i18n="qs.repoTitle">Repository layout</h3>
+            <span class="badge badge-neutral" data-i18n="qs.repoBadge">Supported vs. reference copies</span>
+          </div>
+          <div class="repo-grid">
+            <div class="repo-item">
+              <code class="mono">MONEY_BOT/android</code>
+              <span class="status-dot is-supported" data-i18n="qs.rSup">Supported</span>
+              <p data-i18n="qs.r1">Java Android application (minSdk 26) &amp; Gradle wrapper</p>
+            </div>
+            <div class="repo-item">
+              <code class="mono">MONEY_BOT/backend/moneybot</code>
+              <span class="status-dot is-supported" data-i18n="qs.rSup">Supported</span>
+              <p data-i18n="qs.r2">FastAPI backend, chat parser, OCR, classifier, per-account SQLite</p>
+            </div>
+            <div class="repo-item">
+              <code class="mono">MONEY_BOT/evaluation</code>
+              <span class="status-dot is-supported" data-i18n="qs.rSup">Supported</span>
+              <p data-i18n="qs.r3">Strict evaluation harness against report acceptance goals</p>
+            </div>
+            <div class="repo-item">
+              <code class="mono">FE/</code>
+              <span class="status-dot is-ref" data-i18n="qs.rRef">Reference</span>
+              <p data-i18n="qs.r4">Earlier Kotlin/Compose prototype (kept for reference only)</p>
+            </div>
+            <div class="repo-item">
+              <code class="mono">CHAT/</code>
+              <span class="status-dot is-ref" data-i18n="qs.rRef">Reference</span>
+              <p data-i18n="qs.r5">Earlier Streamlit/terminal chat prototype</p>
+            </div>
+            <div class="repo-item">
+              <code class="mono">Reminder/</code>
+              <span class="status-dot is-ref" data-i18n="qs.rRef">Reference</span>
+              <p data-i18n="qs.r6">Earlier bill-reminder prototype</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCOPE & HONEST LIMITS -->
+    <section class="section section-tinted" id="scope">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-kicker" data-i18n="scope.kicker">Transparency &amp; Boundaries</p>
+          <h2 data-i18n="scope.title">Goals &amp; known limits, stated plainly.</h2>
+          <p class="section-desc" data-i18n-html="scope.desc">
+            Smart Money Bot is an academic prototype built for CSC10014. Acceptance thresholds in <code class="mono">Money_BOT.tex</code> are engineering targets — never claimed as real-world measured accuracy.
+          </p>
+        </div>
+
+        <div class="scope-grid">
+          <article class="card reveal">
+            <h3 data-i18n="scope.goalsTitle">Acceptance goals (G1–G4 · 16 sub-objectives)</h3>
+            <ul class="goal-list">
+              <li>
+                <span class="mono goal-code">G1</span>
+                <div>
+                  <strong data-i18n="scope.g1t">Capture &amp; statistics (1.1–1.5)</strong>
+                  <p data-i18n="scope.g1d">Extract receipt &amp; Vietnamese chat fields, classify into 6 categories, require confirmation on missing/invalid fields, compute exact monthly totals, and target &le;10s receipt processing.</p>
+                </div>
+              </li>
+              <li>
+                <span class="mono goal-code">G2</span>
+                <div>
+                  <strong data-i18n="scope.g2t">Grounded budgets &amp; warnings (2.1–2.4)</strong>
+                  <p data-i18n="scope.g2d">Suggest limits from 3+ months of history using the §3.7 scaling rule, enforce total-budget caps, warn at custom 1–99% thresholds and 100%, and handle edits/deletes cleanly.</p>
+                </div>
+              </li>
+              <li>
+                <span class="mono goal-code">G3</span>
+                <div>
+                  <strong data-i18n="scope.g3t">Bills &amp; reconciliation (3.1–3.4)</strong>
+                  <p data-i18n="scope.g3d">Manage monthly schedules (days 1–31), 3/1/0-day on-open reminders, payment linking without duplicates, and transparent obligation-vs-budget reconciliation.</p>
+                </div>
+              </li>
+              <li>
+                <span class="mono goal-code">G4</span>
+                <div>
+                  <strong data-i18n="scope.g4t">Effort reduction &amp; integration (4.1–4.3)</strong>
+                  <p data-i18n="scope.g4d">Save valid drafts in &le;3 controls, run end-to-end integration tests across all three modules, and evaluate timing with a 6-person human trial (requires real participants).</p>
+                </div>
+              </li>
+            </ul>
+            <p class="card-note" data-i18n="scope.goalsNote">
+              Starter OCR held-out fixtures are small and synthetic (12 receipts, 12 sentences) — they do not yet meet the &ge;50-receipt / &ge;20-sentence real-world acceptance sample.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <h3 data-i18n="scope.limitsTitle">Out of scope &amp; current limitations</h3>
+            <ul class="limit-list">
+              <li data-i18n-html="scope.l1"><strong>No bank or e-wallet API linking:</strong> No live payments, shared wallets, or multi-currency conversion. Remaining budget is not a bank balance.</li>
+              <li data-i18n-html="scope.l2"><strong>No background push notifications:</strong> Bill reminders (3 days, 1 day, due today) are calculated only when opened or refreshed.</li>
+              <li data-i18n-html="scope.l3"><strong>Best-effort local OCR:</strong> Default RapidOCR performs better on unaccented Latin text and digits. Blurry images, competing totals, or foreign currencies require manual edits.</li>
+              <li data-i18n-html="scope.l4"><strong>MoMo parser is experimental:</strong> Reads clear debits from <code>com.mservice.momotransfer</code> without saving raw notification text, using hand-written rules not yet validated on real anonymized samples.</li>
+              <li data-i18n-html="scope.l5"><strong>Four focused chat intents:</strong> Designed for structured personal-finance commands, not open-ended Q&amp;A.</li>
+              <li data-i18n-html="scope.l6"><strong>No email password reset:</strong> Supports register, login, change-password (invalidates active sessions), and logout. Use HTTPS for any non-LAN deployment.</li>
+              <li data-i18n-html="scope.l7"><strong>Provisional Android budget band:</strong> The 0–50% necessary-category UI band on Android is a visual placeholder pending backend-owned ranges in <code>feature/budget-range-feedback</code>.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="section" id="team">
+      <div class="container">
+        <div class="section-head section-head-center reveal">
+          <img class="team-mascot" src="./landing/mascot.svg" alt="Smart Money Bot mascot" width="68" height="68">
+          <p class="section-kicker" data-i18n="team.kicker">CSC10014 · Computational Thinking · FIT HCMUS</p>
+          <h2 data-i18n="team.title">Built by Group 6</h2>
+          <p class="section-desc" data-i18n-html="team.desc">
+            Smart Virtual Assistant System course project. Roles below follow the team structure in <code class="mono">Money_BOT.tex</code>.
+          </p>
+        </div>
+
+        <ul class="team-grid reveal">
+          <li class="team-card card">
+            <span class="avatar" style="--a:#4F46E5">TD</span>
+            <div>
+              <strong>Nguyễn Phạm Trung Dũng</strong>
+              <span data-i18n="team.lead">Team Lead</span>
+            </div>
+          </li>
+          <li class="team-card card">
+            <span class="avatar" style="--a:#0EA5E9">NM</span>
+            <div>
+              <strong>Đỗ Nhật Minh</strong>
+              <span data-i18n="team.deputy">Deputy Lead</span>
+            </div>
+          </li>
+          <li class="team-card card">
+            <span class="avatar" style="--a:#10B981">MC</span>
+            <div>
+              <strong>Nguyễn Mạnh Cường</strong>
+              <span data-i18n="team.member">Team Member</span>
+            </div>
+          </li>
+          <li class="team-card card">
+            <span class="avatar" style="--a:#F59E0B">TN</span>
+            <div>
+              <strong>Hồ Thái Nguyên</strong>
+              <span data-i18n="team.member">Team Member</span>
+            </div>
+          </li>
+          <li class="team-card card">
+            <span class="avatar" style="--a:#EC4899">XP</span>
+            <div>
+              <strong>Phan Xuân Phúc</strong>
+              <span data-i18n="team.member">Team Member</span>
+            </div>
+          </li>
+          <li class="team-card card">
+            <span class="avatar" style="--a:#6366F1">DD</span>
+            <div>
+              <strong>Vũ Đức Duy</strong>
+              <span data-i18n="team.member">Team Member</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./landing/mascot.svg" alt="" width="28" height="28">
+        <div>
+          <strong>Smart Money Bot</strong>
+          <p data-i18n="foot.note">Static GitHub Pages showcase. Interactive previews use local sample data only and store no financial records.</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/BinT3010/Money_Bot" target="_blank" rel="noopener noreferrer" data-i18n="foot.repo">Repository</a>
+        <a href="https://github.com/BinT3010/Money_Bot/blob/main/MONEY_BOT/README.md" target="_blank" rel="noopener noreferrer" data-i18n="foot.guide">Setup Guide</a>
+        <a href="https://github.com/BinT3010/Money_Bot/blob/main/MONEY_BOT/API_CONTRACT.md" target="_blank" rel="noopener noreferrer">API Contract</a>
+        <a href="https://github.com/BinT3010/Money_Bot/blob/main/docs/FRONTEND_BACKEND_BOUNDARY.md" target="_blank" rel="noopener noreferrer" data-i18n="foot.boundary">Boundary Doc</a>
+        <a href="https://github.com/BinT3010/Money_Bot/blob/main/docs/BRANCH_TASKS.md" target="_blank" rel="noopener noreferrer" data-i18n="foot.branches">Branch Tasks</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./landing/app.js" defer></script>
+</body>
+</html>
