@@ -1,66 +1,27 @@
-# Money Bot
+# Money Bot emulator demo
 
-Money Bot là trợ lý quản lý chi tiêu cá nhân của **Nhóm 6**, môn **CSC10014 – Computational Thinking**. Ứng dụng Android ghi chi bằng văn bản, biểu mẫu, ảnh hóa đơn hoặc thông báo MoMo. Máy chủ Python xử lý dữ liệu, tổng hợp chi tiêu theo danh mục, theo dõi ngân sách và nhắc hạn hóa đơn.
+Use this branch to run the Money Bot web and Android demo on a second computer.
+It includes [an installable APK](emulator/MoneyBot-local.apk), a synthetic expense
+history, a sample receipt, and a MoMo notification replay tool.
 
-## Thành viên nhóm
-
-| Họ và tên | Vai trò trong nhóm |
-| --- | --- |
-| Nguyễn Phạm Trung Dũng | Trưởng nhóm |
-| Đỗ Nhật Minh | Phó nhóm |
-| Nguyễn Mạnh Cường | Thành viên |
-| Hồ Thái Nguyên | Thành viên |
-| Phan Xuân Phúc | Thành viên |
-| Vũ Đức Duy | Thành viên |
-
-Xem [báo cáo dự án](Money_BOT.tex) để biết mục tiêu và phân công ở giai đoạn phân tích.
-
-## Cài đặt và chạy
-
-Cài **Git** và **Python 3.12**. Để build ứng dụng, cài thêm **JDK 17** và dùng Android Studio để cài **Android SDK Platform 35**, **Build Tools 34.0.0** và **Platform Tools**. Nếu dùng máy ảo, cài thêm Android Emulator và tạo một thiết bị trong Device Manager.
-
-### 1. Khởi động máy chủ
+## Start here
 
 ```sh
-git clone https://github.com/BinT3010/Money_Bot.git
+git clone --branch experiment/emulator https://github.com/BinT3010/Money_Bot.git
 cd Money_Bot
 ```
 
-**Linux và macOS**
+1. Install Python 3.12 and Android Studio. Follow the [backend setup for Linux,
+   macOS, or Windows](emulator/README.md#2-start-the-backend-and-website) and run
+   `emulator/demo.py`.
+2. Open the [local website](http://127.0.0.1:8080/web/) and sign in with an account
+   generated in `emulator/.demo-state/demo-login.json`.
+3. [Create the Android 35 emulator and install the APK](emulator/README.md#3-start-android).
+   Open **Mở tệp cấu hình**, import `local-emulator-config.txt` from **Downloads**,
+   and sign in with the same account.
+4. [Try Chat, the form, OCR, and the MoMo replay](emulator/README.md#4-run-the-demo).
+   Confirm a simulated MoMo expense in Android and view it in the browser.
 
-```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r MONEY_BOT/backend/requirements.txt
-.venv/bin/python MONEY_BOT/scripts/DEMO.py
-```
-
-**Windows PowerShell**
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r MONEY_BOT/backend/requirements.txt
-.\.venv\Scripts\python.exe MONEY_BOT\scripts\DEMO.py
-```
-
-Giữ máy chủ chạy và mở [trang kiểm tra API](http://127.0.0.1:8080/api/health). Máy chủ mặc định lưu dữ liệu thử trong `~/.moneybot-demo`.
-
-### 2. Build và cài APK
-
-Mở thư mục `MONEY_BOT/android` trong Android Studio, chọn **Gradle JDK 17** và chạy app trên thiết bị. Có thể build từ terminal trong thư mục đó bằng `sh gradlew assembleDebug` trên Linux/macOS hoặc `.\gradlew.bat assembleDebug` trên Windows. APK nằm ở `app/build/outputs/apk/debug/app-debug.apk`.
-
-### 3. Kết nối ứng dụng
-
-Trên máy tính, tạo tệp `moneybot-local.txt` với nội dung sau rồi chép vào **Downloads** của máy ảo Android.
-
-```json
-{"api_base":"http://10.0.2.2:8080/api"}
-```
-
-Trong ứng dụng, chọn **Mở tệp cấu hình**, mở tệp vừa chép rồi chọn **Tạo tài khoản**. Nhập `ăn trưa 45k`, xác nhận bản nháp và mở **Thống kê** để xem khoản chi. Trên điện thoại thật, dùng URL HTTPS mà người vận hành máy chủ cung cấp.
-
-## Tài liệu
-
-- [Hướng dẫn ứng dụng và triển khai](MONEY_BOT/README.md)
-- [Hợp đồng API](MONEY_BOT/API_CONTRACT.md)
-- [Bản demo web và Android có dữ liệu mô phỏng](https://github.com/BinT3010/Money_Bot/tree/experiment/emulator)
-- [Hướng dẫn đóng góp và kiểm thử](CONTRIBUTING.md)
+The [full emulator guide](emulator/README.md) includes troubleshooting, hardware
+settings, and memory measurements. See the [main README](https://github.com/BinT3010/Money_Bot/blob/main/README.md)
+for the project team and standard installation.
