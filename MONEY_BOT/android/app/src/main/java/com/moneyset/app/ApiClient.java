@@ -78,23 +78,33 @@ public final class ApiClient {
 
     public void call(String method, String path, JSONObject body, Success ok, Failure error) {
         boolean mutation = !method.equals("GET") && !path.startsWith("/auth/");
-        call(method, path, body, mutation, ok, error);
+        call(method, path, body, mutation, null, ok, error);
     }
 
     void classifyReceiptText(String text, Success ok, Failure error) {
         try {
-            call("POST", "/receipt/items", new JSONObject().put("text", text), false, ok, error);
+            call("POST", "/receipt/items", new JSONObject().put("text", text), false, null, ok, error);
         } catch (Exception e) {
             error.accept(e.getMessage());
         }
     }
 
-    private void call(String method, String path, JSONObject body, boolean mutation, Success ok, Failure error) {
+    void draftMomo(MomoInbox inbox, String id, JSONObject body, Success ok, Failure error) throws Exception {
+        String account = inbox.accountKey();
+        if (account.isEmpty() || !account.equals(MomoInbox.accountKey(context))) {
+            throw new IOException("Đăng nhập lại để xem thông báo MoMo.");
+        }
+        JSONObject momo = new JSONObject().put("account", account).put("id", id);
+        call("POST", "/chat/android/notification", body, true, momo, ok, error);
+    }
+
+    private void call(String method, String path, JSONObject body, boolean mutation, JSONObject momo, Success ok, Failure error) {
         if (transport.busy) { error.accept("Đang xử lý yêu cầu trước, vui lòng chờ."); return; }
         if (mutation && pending()) { error.accept("Có yêu cầu chưa rõ kết quả. Bấm Kiểm tra yêu cầu đang chờ."); return; }
         try {
             JSONObject request = new JSONObject().put("method", method).put("path", path)
                 .put("body", body == null ? JSONObject.NULL : body).put("owner", email()).put("key", UUID.randomUUID().toString());
+            if (momo != null) request.put("momo", momo);
             if (mutation) requests.save(request);
             transport.execute(request, mutation, ok, error);
         } catch (Exception e) { error.accept(e.getMessage()); }
@@ -133,5 +143,14 @@ public final class ApiClient {
 
     void clearPending(String key) throws Exception {
         requests.clear(key);
+    }
+
+    void completePending(JSONObject request) throws Exception {
+        JSONObject momo = request.optJSONObject("momo");
+        // Keep the same retry key if saving the inbox removal fails or the process exits.
+        if (momo != null && !new MomoInbox(context, momo.getString("account")).remove(momo.getString("id"))) {
+            throw new IOException("Không lưu được trạng thái thông báo MoMo.");
+        }
+        clearPending(request.getString("key"));
     }
 }

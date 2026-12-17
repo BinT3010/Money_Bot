@@ -77,7 +77,7 @@ final class HttpExecutor {
                     throw new IOException(message);
                 }
                 Object result = new JSONTokener(text).nextValue();
-                if (durable) client.clearPending(request.getString("key"));
+                if (durable) client.completePending(request);
                 main.post(() -> {
                     busy = false;
                     try { ok.accept(result); } catch (Exception e) { error.accept("Không đọc được kết quả: " + e.getMessage()); }

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
@@ -38,7 +39,7 @@ class ChatCompletions:
     def __init__(self, endpoint, model, api_key):
         url = urlsplit(endpoint)
         loopback = url.hostname in {"localhost", "127.0.0.1", "::1"}
-        if (not url.hostname or url.username is not None or url.password is not None or url.fragment
+        if (not url.hostname or url.port == 0 or url.username is not None or url.password is not None or url.fragment
                 or (url.scheme != "https" and not (loopback and url.scheme == "http"))):
             raise ValueError("Use an HTTPS LLM endpoint or a loopback HTTP endpoint.")
         if api_key and (api_key in endpoint or any(not "!" <= ch <= "~" for ch in api_key)):
@@ -70,6 +71,10 @@ class ChatCompletions:
             raise ValueError("The LLM response exceeded the size limit.")
         try:
             content = json.loads(raw)["choices"][0]["message"]["content"]
+            if isinstance(content, str):
+                fenced = re.fullmatch(r"```(?:json)?[ \t]*\r?\n(.*)\r?\n```", content.strip(), re.I | re.S)
+                if fenced:
+                    content = fenced.group(1)
             return json.loads(content)
         except (ValueError, TypeError, KeyError, IndexError):
             raise ValueError("The LLM returned an invalid chat-completions JSON response.") from None

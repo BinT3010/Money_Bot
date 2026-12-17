@@ -48,8 +48,7 @@ final class MomoScreen {
     static void draft(MainActivity host, MomoInbox inbox, JSONObject item) throws Exception {
         String id = item.getString("id");
         UiHelpers.status(host, "Đang tạo bản nháp…");
-        host.api.call("POST", "/chat/android/notification", body(item), r -> {
-            inbox.remove(id);
+        host.api.draftMomo(inbox, id, body(item), r -> {
             UiHelpers.status(host, "");
             host.renderChat((JSONObject) r);
             UiHelpers.warningStatus(host, "Kiểm tra số tiền, ngày và danh mục rồi bấm Xác nhận lưu.");

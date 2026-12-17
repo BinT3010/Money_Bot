@@ -1,0 +1,13 @@
+.screen-chat .chat-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.screen-chat .chat-history { max-height: 395px; overflow-y: auto; display: flex;
+  flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 14px; }
+.screen-chat .bubble { max-width: min(90%, 550px); padding: 9px 12px; border-radius: 11px;
+  background: var(--bot-bubble); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.screen-chat .bubble-user { align-self: end; color: var(--user-bubble-ink); background: var(--user-bubble); }
+.screen-chat .draft-card { border-color: var(--draft-line); background: var(--draft-bg); }
+.screen-chat .draft-total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.screen-chat .draft-card .actions { margin-top: 12px; }
+.screen-chat .item-results { margin-top: 8px; }
+@media (max-width: 970px) {
+  .screen-chat .chat-layout { grid-template-columns: 1fr; }
+}
