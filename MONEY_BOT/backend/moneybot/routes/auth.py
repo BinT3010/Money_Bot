@@ -1,7 +1,8 @@
 """Tài khoản: đăng ký, đăng nhập, đăng xuất, đổi mật khẩu, danh mục."""
 from threading import BoundedSemaphore
+from typing import Literal
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Response
 from pydantic import Field
 
 from moneybot.money_chat.models import CATEGORIES
@@ -16,6 +17,10 @@ class Credentials(StrictModel):
 class PasswordChange(StrictModel):
     old_password: str = Field(max_length=128)
     new_password: str = Field(max_length=128)
+
+
+class Appearance(StrictModel):
+    theme: Literal["android", "green"]
 
 
 def register(app, d):
@@ -47,6 +52,17 @@ def register(app, d):
     def change_password(body: PasswordChange, uid: str = Depends(d.user)):
         d.auth.change(uid, body.old_password, body.new_password)
         return {"ok": True, "message": "Đã đổi mật khẩu. Đăng nhập lại trên các thiết bị."}
+
+    @app.get("/api/auth/appearance")
+    def appearance(response: Response, uid: str = Depends(d.user)):
+        response.headers["Cache-Control"] = "no-store"
+        return {"theme": d.auth.theme(uid)}
+
+    @app.put("/api/auth/appearance")
+    def update_appearance(body: Appearance, response: Response, uid: str = Depends(d.user)):
+        d.auth.set_theme(uid, body.theme)
+        response.headers["Cache-Control"] = "no-store"
+        return body
 
     @app.get("/api/categories")
     def categories(uid: str = Depends(d.user)):

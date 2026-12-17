@@ -4,6 +4,35 @@
 
 ## Chạy bản source sau khi tải về
 
+### Bản web
+
+Khởi động FastAPI theo hướng dẫn bên dưới rồi mở `http://127.0.0.1:8080/web/`.
+Bản web dùng cùng tài khoản, API và SQLite với Android. Bản nháp chat trên web
+có phiên riêng. Demo từ xa dùng tài khoản được cấp trước và có thể mở trên
+điện thoại hoặc máy tính.
+
+Web mặc định dùng giao diện Android. Sau khi đăng nhập, chọn **Giao diện**
+trong mục **Tài khoản** để chuyển sang giao diện xanh lá. Lựa chọn được lưu
+theo tài khoản và áp dụng khi đăng nhập trên trình duyệt khác.
+
+Sau khi quét, nút **Xem và phân loại từng món** mở văn bản OCR để duyệt trước
+khi gửi cho AI của trường. AI gợi ý danh mục cho từng món, kể cả khi hóa đơn
+thiếu dòng tổng hoặc giá của một món. Danh sách gợi ý dùng để kiểm tra.
+
+Trên máy chủ demo đã cài dịch vụ `moneybot-demo-tunnel.service`, điều khiển
+đường hầm HTTPS bằng lệnh sau:
+
+```sh
+bash MONEY_BOT/scripts/WEB_TUNNEL.sh on
+bash MONEY_BOT/scripts/WEB_TUNNEL.sh status
+bash MONEY_BOT/scripts/WEB_TUNNEL.sh off
+```
+
+`on` in địa chỉ web hiện tại. `off` đóng truy cập qua đường hầm cho cả web
+và Android. Mỗi lần tạo lại đường hầm sẽ có địa chỉ mới.
+
+### Khởi động backend
+
 Bản nộp không kèm môi trường cài đặt. Cài Python **3.12 x64** (hoặc cài `uv`, script sẽ tự tải Python 3.12), mở **thư mục MONEY_BOT** trong VS Code, rồi chạy lần lượt trong Terminal PowerShell:
 
 ```powershell
