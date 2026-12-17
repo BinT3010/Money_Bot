@@ -4,3 +4,4 @@ body.signed-out .main { max-width: 460px; }
 .screen-login .login-brand { display: flex; align-items: center; gap: 10px; font-weight: 750; color: var(--brand); margin-bottom: 24px; }
 .screen-login h1 { font-size: 29px; letter-spacing: -.75px; margin-bottom: 20px; }
 .screen-login .actions .primary { flex: 1; }
+.screen-login .theme-picker { margin-top: 24px; }

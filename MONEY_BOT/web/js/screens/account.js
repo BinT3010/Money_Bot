@@ -1,3 +1,5 @@
+import { themePicker } from '../theme.js';
+
 export async function render(root, ctx) {
   const { h, card, field, action, formDialog, status } = ctx.ui;
 
@@ -25,7 +27,8 @@ export async function render(root, ctx) {
     ctx.navigate('login');
   }
 
-  root.append(card(h('h2', {}, 'Tài khoản đang đăng nhập'),
-    h('p', {}, ctx.api.session.email()),
-    h('div', { class: 'actions' }, action('Đổi mật khẩu', changePassword), action('Đăng xuất', logout, 'danger'))));
+  root.append(
+    card(h('h2', {}, 'Tài khoản đang đăng nhập'), h('p', {}, ctx.api.session.email()),
+      h('div', { class: 'actions' }, action('Đổi mật khẩu', changePassword), action('Đăng xuất', logout, 'danger'))),
+    card(themePicker()));
 }

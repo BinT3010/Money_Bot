@@ -12,8 +12,9 @@ export async function render(root, ctx) {
   const biggestCategory = Math.max(1, ...summary.categories.map(row => row.spent));
 
   function metric(label, value, note, variant = '') {
+    const amountClass = value < 0 ? 'metric-outflow' : value > 0 ? 'metric-funds' : '';
     return h('section', { class: 'card metric ' + variant },
-      h('span', {}, label), h('strong', {}, money(value)), note && h('small', {}, note));
+      h('span', {}, label), h('strong', { class: amountClass }, money(value)), note && h('small', {}, note));
   }
 
   async function remove(row) {
@@ -31,7 +32,7 @@ export async function render(root, ctx) {
         h('meter', { min: 0, max: largest, value: row.total, 'aria-label': monthLabel(row.month) + ' ' + money(row.total) }),
         h('strong', { class: 'num' }, money(row.total))))));
   const categories = card(h('h2', {}, 'Theo danh mục'),
-    summary.categories.map(row => h('div', { class: 'category-row' },
+    summary.categories.map(row => h('div', { class: 'category-row', dataset: { category: row.category_id } },
       h('div', { class: 'category-label' }, h('span', {}, row.label),
         h('strong', { class: 'num' }, money(row.spent))),
       h('meter', { min: 0, max: biggestCategory, value: row.spent, 'aria-label': row.label + ' ' + money(row.spent) }),

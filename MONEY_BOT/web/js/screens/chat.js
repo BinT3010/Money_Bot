@@ -1,4 +1,4 @@
-import { expenseFields } from './transaction-editor.js';
+import { expenseFields, openTransactionEditor } from './transaction-editor.js';
 
 const PATH = '/chat/web';
 
@@ -23,7 +23,7 @@ export async function render(root, ctx) {
     state.history.length > 0 && h('div', { class: 'chat-history', 'aria-label': 'Lịch sử hội thoại' },
       state.history.map(row =>
         h('p', { class: row.role === 'user' ? 'bubble bubble-user' : 'bubble' }, row.content))),
-    h('form', { onsubmit: async event => {
+    h('form', { class: 'chat-compose', onsubmit: async event => {
       event.preventDefault();
       send.disabled = true;
       try { await apply({ action: 'send', text: message.input.value }); }
@@ -60,8 +60,11 @@ export async function render(root, ctx) {
       }
     }), aiResults);
 
-  root.append(h('div', { class: 'panel-grid chat-layout' }, h('div', {}, drafts, messages),
-    h('div', {}, receiptPanel, aiPanel)));
+  root.append(
+    h('div', { class: 'screen-toolbar capture-toolbar' },
+      action('＋ Thêm khoản chi', () => openTransactionEditor(ctx, null, ctx.refresh), 'primary')),
+    h('div', { class: 'panel-grid chat-layout' }, h('div', {}, drafts, messages),
+      h('div', {}, receiptPanel, aiPanel)));
 
   function draftCard(entry) {
     const fields = entry.fields;

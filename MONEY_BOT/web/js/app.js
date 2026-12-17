@@ -1,14 +1,22 @@
 import * as api from './api.js';
 import * as ui from './ui.js';
+import './theme.js';
 
 const SCREENS = {
-  stats: { title: 'Tổng quan', icon: '▦', load: () => import('./screens/stats.js') },
-  chat: { title: 'Thêm khoản chi', icon: '+', load: () => import('./screens/chat.js') },
+  chat: { title: 'Thêm khoản chi', short: 'Thêm chi', icon: '+', load: () => import('./screens/chat.js') },
+  stats: { title: 'Tổng quan', short: 'Thống kê', icon: '▦', load: () => import('./screens/stats.js') },
   budget: { title: 'Ngân sách', icon: '◫', load: () => import('./screens/budget.js') },
-  bills: { title: 'Hóa đơn định kỳ', icon: '≡', load: () => import('./screens/bills.js') },
+  bills: { title: 'Hóa đơn định kỳ', short: 'Hóa đơn', icon: '≡', load: () => import('./screens/bills.js') },
   account: { title: 'Tài khoản', icon: '○', load: () => import('./screens/account.js') },
   login: { title: 'Đăng nhập', load: () => import('./screens/auth.js') },
 };
+
+const navLinks = Object.entries(SCREENS).filter(([name]) => name !== 'login').map(([name, screen]) =>
+  ui.h('a', { href: '#/' + name, class: 'nav-link', dataset: { screen: name } },
+    ui.h('span', { class: 'nav-icon', 'aria-hidden': 'true' }, screen.icon),
+    ui.h('span', { class: 'nav-label' }, screen.title),
+    screen.short && ui.h('span', { class: 'nav-short' }, screen.short)));
+document.getElementById('nav').replaceChildren(...navLinks);
 
 const monthKey = 'moneybot.web.month';
 let month = sessionStorage.getItem(monthKey) || ui.currentMonth();
@@ -47,11 +55,10 @@ function current() {
 }
 
 function renderNav(active, signedIn) {
-  document.getElementById('nav').replaceChildren(
-    ...Object.entries(SCREENS).filter(([name]) => name !== 'login').map(([name, screen]) =>
-      ui.h('a', { href: '#/' + name, class: 'nav-link', 'aria-current': name === active ? 'page' : null },
-        ui.h('span', { class: 'nav-icon', 'aria-hidden': 'true' }, screen.icon), screen.title)),
-  );
+  for (const link of navLinks) {
+    if (link.dataset.screen === active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
   document.getElementById('sidebar').hidden = !signedIn;
   document.getElementById('topbar').hidden = !signedIn;
   document.getElementById('user-email').textContent = api.session.email();

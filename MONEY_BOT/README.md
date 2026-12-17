@@ -11,6 +11,9 @@ Bản web dùng cùng tài khoản, API và SQLite với Android. Bản nháp ch
 có phiên riêng. Demo từ xa dùng tài khoản được cấp trước và có thể mở trên
 điện thoại hoặc máy tính.
 
+Web mặc định dùng giao diện Android. Có thể đổi sang giao diện xanh lá ở
+trang đăng nhập hoặc mục Tài khoản. Lựa chọn được lưu trong trình duyệt.
+
 Trên máy chủ demo đã cài dịch vụ `moneybot-demo-tunnel.service`, điều khiển
 đường hầm HTTPS bằng lệnh sau:
 
