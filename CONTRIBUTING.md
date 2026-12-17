@@ -1,34 +1,38 @@
-# Contributor workflow
+# Contributing to Money Bot
 
-Use Java Android and the moneybot Python package for supported product work.
-Reference directories remain available for learning and attribution; do not maintain
-parallel implementations by copying fixes into them.
+Product changes belong in `MONEY_BOT/android` and `MONEY_BOT/backend/moneybot`.
+See [feature ownership](docs/BRANCH_TASKS.md) and the
+[frontend/backend boundary](docs/FRONTEND_BACKEND_BOUNDARY.md) before changing
+shared interfaces.
 
-1. Read AGENTS.md and agree on one task and its affected components.
-2. Fetch current staging before creating a new task branch. Continue on an assigned
-   branch when one exists. Preserve the planned feature/* and experiment/* branches.
-3. Make cohesive commits, retaining API behavior and documenting actual checks.
-4. Push only the assigned task branch. Prepare a PR targeting staging with the template.
-5. The integrator may merge into staging after independent review and full checks
-   on the exact merge candidate. One final PR to main requires user approval.
-   Branch deletion is a separate explicit decision, never an automatic step.
+1. Fetch the current branches. Continue on the existing feature branch or
+   create a branch from `staging` for a new feature.
+2. Keep changes focused, update relevant documentation, and verify them with
+   temporary test data.
+3. Open feature PRs against `staging`. Obtain independent review and verify the
+   merge candidate against current staging.
+4. Prepare a release PR from `staging` to `main` and get maintainer approval.
+   Preserve shared branches and use normal merges to integrate their changes.
 
-Do not rebase shared published branches or resolve teammates' changes by overwriting.
-Coordinate changes to common API/storage/client code; document dependent PRs if used.
+## Verification
 
-## Checks
+Install the backend dependencies for Python 3.12 and set up JDK 17 and Android
+SDK Platform 35 with Build Tools 34.0.0. See the
+[installation guide](MONEY_BOT/README.md) for the SDK setup. On Linux or macOS,
+run the following from the repository root with the project's Python
+environment active.
 
-From MONEY_BOT/backend with Python 3.12 and installed requirements:
-`python -m pytest -q`. From MONEY_BOT run `python evaluation/run_eval.py --strict`.
-Run Android `testDebugUnitTest`, `assembleDebug`, and `lintDebug` with the documented
-JDK/SDK, using scripts/TEST.ps1 -IncludeAndroid for the real-client integration server.
-Core fallback: `python -m unittest discover -s tests -p test_core.py` from backend.
-A fallback does not replace API/OCR/Android validation. Record blocked checks.
+```sh
+export ANDROID_HOME=/path/to/android-sdk
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+python MONEY_BOT/scripts/verify.py --out /tmp/moneybot-verification
+```
 
-Use temporary databases and keep user data out of tests and source archives.
-Existing endpoint payloads/errors, SQLite schema/location, Android application ID,
-preference keys, pending uploads, and retry keys are compatibility boundaries.
+The verifier checks the backend, strict evaluation, and Android integration,
+build, and lint. It records the revision, environment, and results in
+`verification.json`. Use a clean checkout of the candidate and store evidence
+outside the repository. GitHub Actions runs the same verifier. Report blocked
+checks and preserve the expected results in held-out evaluation data.
 
-See docs/AUTONOMOUS_WORKFLOW.md for worktrees, review evidence, retry limits and
-the shared cross-platform verification command. New feature branches start from
-staging; existing work is updated by normal merges, never resets.
+For a focused backend check, run `python -m pytest -q` in `MONEY_BOT/backend`.
+Keep credentials, runtime databases, and private inputs out of Git.
