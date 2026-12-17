@@ -44,6 +44,11 @@ when retrying the same request.
 API errors use a `{"message": ...}` response. Keep existing fields, status
 codes, and error envelopes compatible.
 
+For receipt drafts, `receipt_total_vnd` is the verified printed total and
+`amount_vnd` is the editable amount to record. If a printed total can be
+reconciled with an advance and signed balance, `receipt_payment` contains
+`total_vnd`, `advance_vnd`, and `balance_vnd` as shown on the bill.
+
 ## Receipt item classification
 
 `POST /api/receipt/items` accepts the account's Bearer token and a JSON body.

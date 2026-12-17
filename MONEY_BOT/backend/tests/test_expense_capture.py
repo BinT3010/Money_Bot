@@ -103,6 +103,47 @@ def test_unsafe_totals_require_correction(text):
     fields, issues = receipt_fields(text, TODAY)
     assert 'amount_vnd' not in fields and 'amount_vnd' in issues
 
+def test_water_bill_uses_final_total_instead_of_component_amounts():
+    fields, issues = receipt_fields(
+        "Định mức nước (m3) Đơn giá Thành tiền\n"
+        "Tổng tiền nước 104,300\nPhí xử lý 203,600\n"
+        "Tổng số tiền phải thanh toán 307,900",
+        TODAY,
+    )
+    assert fields["description"] == "Tiền nước"
+    assert fields["category_id"] == "utilities"
+    assert fields["amount_vnd"] == fields["receipt_total_vnd"] == 307900
+    assert "amount_vnd" not in issues and "date" in issues
+
+
+def test_clinic_bill_reconciles_a_printed_total_with_advance_and_balance(client):
+    text = (
+        "Tên dịch vụ Thành tiền\nKhám và tư vấn 35.200\nKhám bổ sung\n"
+        "179.400\n214.600\nTong so tien da tam irng: 35.200d. Ngay 11 thang 11 nam 2026\n"
+        "So tien con lai:-179.400d."
+    )
+    with patch("moneybot.routes.chat.extract_text", return_value=text):
+        response = client.post("/api/chat/android/receipt", files={"file": ("r.png", b"clinic")},
+                               headers={"Idempotency-Key": "clinic-receipt"})
+    assert response.status_code == 200
+    fields = response.json()["draft"]["fields"]
+    assert fields["description"] == "Viện phí"
+    assert fields["category_id"] == "other"
+    assert fields["amount_vnd"] == fields["receipt_total_vnd"] == 214600
+    assert fields["receipt_payment"] == {"total_vnd": 214600, "advance_vnd": 35200, "balance_vnd": -179400}
+    assert rows(client) == []
+
+
+def test_payment_breakdown_does_not_invent_an_unprinted_bill_total():
+    fields, issues = receipt_fields(
+        "Dịch vụ Thành tiền\nKhám 35.200\n179.400\n"
+        "Tổng số tiền đã tạm ứng: 35.200đ\nSố tiền còn lại: -179.400đ",
+        TODAY,
+    )
+    assert "receipt_payment" not in fields
+    assert "amount_vnd" not in fields and "amount_vnd" in issues
+
+
 @pytest.mark.parametrize('date_text', ['', '31/02/2026', '12/11/2026\n11/11/2026'])
 def test_unresolved_dates_are_not_replaced_with_today(date_text):
     fields, issues = receipt_fields('TOTAL 45,000\n' + date_text, TODAY)

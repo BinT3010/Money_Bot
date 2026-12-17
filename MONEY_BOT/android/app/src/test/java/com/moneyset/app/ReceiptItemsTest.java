@@ -33,7 +33,7 @@ public class ReceiptItemsTest {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
         JSONObject item = new JSONObject().put("name", "BÁNH MÌ").put("category_id", "food")
             .put("amount_text", JSONObject.NULL);
-        ReceiptItems.show(activity, new JSONArray().put(item));
+        ReceiptItems.show(activity, new JSONArray().put(item), 0);
         ArrayList<View> matches = new ArrayList<>();
         ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView()
             .findViewsWithText(matches, activity.label("food"), View.FIND_VIEWS_WITH_TEXT);
