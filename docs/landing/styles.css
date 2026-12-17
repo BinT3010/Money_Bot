@@ -1186,13 +1186,92 @@ button, input, select { font: inherit; color: inherit; }
 .m-DELETE { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
 .api-footnote { margin: 12px 0 0; font-size: 0.82rem; color: var(--dark-muted); }
 
-/* Quick Start */
+/* Quick Start / Project Setup */
+.prereq-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.prereq-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-card);
+}
+.prereq-badge {
+  display: inline-block;
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  margin-bottom: 8px;
+}
+.prereq-badge.is-opt { background: var(--funds-soft); color: var(--funds); }
+.prereq-card strong { display: block; font-size: 0.96rem; margin-bottom: 4px; color: var(--ink); }
+.prereq-opt { font-weight: 500; color: var(--ink-muted); font-size: 0.85em; }
+.prereq-card p { margin: 0; font-size: 0.8rem; color: var(--ink-muted); line-height: 1.45; }
+.prereq-card code, .mini-steps code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.86em;
+  background: var(--bg-tint);
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: var(--ink);
+}
+
+.setup-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.setup-bar-label { font-size: 0.86rem; font-weight: 600; color: var(--ink-2); }
+.os-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 4px;
+  background: var(--bg-tint);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  gap: 4px;
+}
+.os-btn {
+  border: 0;
+  background: transparent;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.os-btn:hover { color: var(--ink); }
+.os-btn.is-active {
+  background: var(--surface);
+  color: var(--brand-deep);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+.os-panel[hidden] { display: none; }
+
 .steps-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 .step-card { display: flex; flex-direction: column; }
+.step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
 .step-num {
   display: inline-flex;
   align-items: center;
@@ -1204,7 +1283,37 @@ button, input, select { font: inherit; color: inherit; }
   color: #fff;
   font-size: 0.82rem;
   font-weight: 700;
-  margin-bottom: 14px;
+}
+.step-tag {
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.code-lang {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  max-width: calc(100% - 88px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  color: #94A3B8;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+.mini-steps {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+  line-height: 1.48;
 }
 .step-card p code, .section-desc code, .limit-list code {
   font-family: 'JetBrains Mono', monospace;
@@ -1413,6 +1522,7 @@ button, input, select { font: inherit; color: inherit; }
   .arch-diagram { grid-template-columns: minmax(0, 1fr); }
   .arch-arrow { flex-direction: row; padding: 2px 0; max-width: none; }
   .arch-arrow svg { transform: rotate(90deg); width: 28px; }
+  .prereq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps-grid { grid-template-columns: minmax(0, 1fr); }
   .repo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1428,6 +1538,7 @@ button, input, select { font: inherit; color: inherit; }
   .intent-grid { grid-template-columns: minmax(0, 1fr); }
   .bill-facts { grid-template-columns: minmax(0, 1fr); }
   .scope-grid { grid-template-columns: minmax(0, 1fr); }
+  .prereq-grid { grid-template-columns: minmax(0, 1fr); }
   .repo-grid { grid-template-columns: minmax(0, 1fr); }
   .team-grid { grid-template-columns: minmax(0, 1fr); }
   .lab-summary { grid-template-columns: minmax(0, 1fr); }

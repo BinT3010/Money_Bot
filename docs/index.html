@@ -34,7 +34,7 @@
         <a href="#formula" data-i18n="nav.formula">Budget Math</a>
         <a href="#architecture" data-i18n="nav.arch">Architecture</a>
         <a href="#api" data-i18n="nav.api">API</a>
-        <a href="#quickstart" data-i18n="nav.start">Quick Start</a>
+        <a href="#quickstart" data-i18n="nav.start">Setup</a>
         <a href="#scope" data-i18n="nav.scope">Scope</a>
         <a href="#team" data-i18n="nav.team">Team</a>
       </nav>
@@ -59,7 +59,7 @@
       <a href="#formula" data-i18n="nav.formula">Budget Math</a>
       <a href="#architecture" data-i18n="nav.arch">Architecture</a>
       <a href="#api" data-i18n="nav.api">API</a>
-      <a href="#quickstart" data-i18n="nav.start">Quick Start</a>
+      <a href="#quickstart" data-i18n="nav.start">Setup</a>
       <a href="#scope" data-i18n="nav.scope">Scope</a>
       <a href="#team" data-i18n="nav.team">Team</a>
       <a href="https://github.com/BinT3010/Money_Bot" target="_blank" rel="noopener noreferrer" data-i18n="nav.repo">View on GitHub</a>
@@ -521,59 +521,212 @@
       </div>
     </section>
 
-    <!-- QUICK START -->
+    <!-- PROJECT SETUP -->
     <section class="section" id="quickstart">
       <div class="container">
         <div class="section-head reveal">
-          <p class="section-kicker" data-i18n="qs.kicker">Quick Start</p>
-          <h2 data-i18n="qs.title">Run locally in minutes.</h2>
+          <p class="section-kicker" data-i18n="qs.kicker">Project Setup</p>
+          <h2 data-i18n="qs.title">Set up and run from scratch.</h2>
           <p class="section-desc" data-i18n-html="qs.desc">
-            Requires Python 3.12 x64 (or <code>uv</code>; Python 3.13+ is not yet supported by <code>rapidocr-onnxruntime</code>). For Android builds, install JDK 17, Android SDK Platform 35, and Build Tools 34.0.0.
+            Install the prerequisites below, then follow the six steps for your OS. Chat, classification, and OCR run locally with no AI API key once dependencies are installed.
           </p>
         </div>
 
+        <!-- Prerequisites -->
+        <div class="prereq-grid reveal" aria-label="Prerequisites">
+          <div class="prereq-card">
+            <span class="prereq-badge mono" data-i18n="qs.req">Required</span>
+            <strong>Git</strong>
+            <p data-i18n="qs.preGit">Clone the repository and switch branches.</p>
+          </div>
+          <div class="prereq-card">
+            <span class="prereq-badge mono" data-i18n="qs.req">Required</span>
+            <strong>Python 3.12 x64 <span class="prereq-opt" data-i18n="qs.preOrUv">(or uv)</span></strong>
+            <p data-i18n-html="qs.prePy">Avoid 3.13+: <code>rapidocr-onnxruntime 1.4.4</code> requires Python &lt; 3.13.</p>
+          </div>
+          <div class="prereq-card">
+            <span class="prereq-badge is-opt mono">Android</span>
+            <strong>JDK 17</strong>
+            <p data-i18n-html="qs.preJdk">Required by Gradle 8.9 &amp; AGP 8.7.3. Set <code>JAVA_HOME</code>.</p>
+          </div>
+          <div class="prereq-card">
+            <span class="prereq-badge is-opt mono">Android</span>
+            <strong>Android SDK 35</strong>
+            <p data-i18n-html="qs.preSdk">Platform 35 &amp; Build Tools 34.0.0. Set <code>ANDROID_HOME</code>.</p>
+          </div>
+        </div>
+
+        <!-- OS Switcher -->
+        <div class="setup-bar reveal">
+          <span class="setup-bar-label" data-i18n="qs.osLabel">Choose your OS:</span>
+          <div class="os-switch" role="tablist" aria-label="Operating system">
+            <button type="button" class="os-btn is-active" role="tab" aria-selected="true" data-os="win">Windows (PowerShell)</button>
+            <button type="button" class="os-btn" role="tab" aria-selected="false" data-os="unix">Linux / macOS (Bash)</button>
+          </div>
+        </div>
+
         <div class="steps-grid">
+          <!-- Step 01 -->
           <article class="step-card card reveal">
-            <span class="step-num mono">01</span>
-            <h3 data-i18n="qs.s1t">Start the FastAPI backend</h3>
-            <p data-i18n-html="qs.s1d">From the <code>MONEY_BOT</code> folder on Windows PowerShell. After installing dependencies, chat, classification, and OCR run locally with no AI API key.</p>
-            <div class="code-block">
-              <pre class="mono"><code>cd MONEY_BOT
-powershell -ExecutionPolicy Bypass -File .\scripts\SETUP.ps1
-powershell -ExecutionPolicy Bypass -File .\scripts\START.ps1</code></pre>
-              <button type="button" class="copy-btn" data-copy="cd MONEY_BOT&#10;powershell -ExecutionPolicy Bypass -File .\scripts\SETUP.ps1&#10;powershell -ExecutionPolicy Bypass -File .\scripts\START.ps1" data-i18n="qs.copy">Copy</button>
+            <div class="step-top">
+              <span class="step-num mono">01</span>
+              <span class="mono step-tag" data-i18n="qs.s1tag">Backend · First time</span>
             </div>
-            <p class="step-meta" data-i18n-html="qs.s1m">Verify at <code class="mono">http://127.0.0.1:8080/api/health</code> and explore <code class="mono">/docs</code>.</p>
+            <h3 data-i18n="qs.s1t">Clone &amp; install Python dependencies</h3>
+            <p data-i18n-html="qs.s1d">Clone the repo and create the Python 3.12 virtual environment inside <code>MONEY_BOT/.venv</code>. On Windows, <code>SETUP.ps1</code> auto-detects <code>py -3.12</code>, <code>.tools\python</code>, or <code>uv</code>.</p>
+            <div class="os-panel" data-os-panel="win">
+              <div class="code-block">
+                <span class="code-lang mono">PowerShell</span>
+                <pre class="mono"><code>git clone https://github.com/BinT3010/Money_Bot.git
+cd Money_Bot\MONEY_BOT
+powershell -ExecutionPolicy Bypass -File .\scripts\SETUP.ps1</code></pre>
+                <button type="button" class="copy-btn" data-copy="git clone https://github.com/BinT3010/Money_Bot.git&#10;cd Money_Bot\MONEY_BOT&#10;powershell -ExecutionPolicy Bypass -File .\scripts\SETUP.ps1" data-i18n="qs.copy">Copy</button>
+              </div>
+            </div>
+            <div class="os-panel" data-os-panel="unix" hidden>
+              <div class="code-block">
+                <span class="code-lang mono">Bash</span>
+                <pre class="mono"><code>git clone https://github.com/BinT3010/Money_Bot.git
+cd Money_Bot/MONEY_BOT
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt</code></pre>
+                <button type="button" class="copy-btn" data-copy="git clone https://github.com/BinT3010/Money_Bot.git&#10;cd Money_Bot/MONEY_BOT&#10;python3.12 -m venv .venv&#10;source .venv/bin/activate&#10;python -m pip install -r backend/requirements.txt" data-i18n="qs.copy">Copy</button>
+              </div>
+            </div>
+            <p class="step-meta" data-i18n="qs.s1m">Internet is only needed during install. No environment or virtual env is bundled in the source archive.</p>
           </article>
 
+          <!-- Step 02 -->
           <article class="step-card card reveal">
-            <span class="step-num mono">02</span>
-            <h3 data-i18n="qs.s2t">Build &amp; connect Android (8.0+)</h3>
-            <p data-i18n-html="qs.s2d">Build the debug APK with Gradle, or inspect the prebuilt debug APK in the repo. For an emulator, load a JSON config file with <code>10.0.2.2</code>; for real phones, use HTTPS.</p>
-            <div class="code-block">
-              <pre class="mono"><code>cd MONEY_BOT/android
-sh gradlew assembleDebug
-# Or pin a hosted HTTPS endpoint:
-sh gradlew assembleDebug -PmoneybotHostedApiBase=https://demo.example.com/api</code></pre>
-              <button type="button" class="copy-btn" data-copy="cd MONEY_BOT/android&#10;sh gradlew assembleDebug" data-i18n="qs.copy">Copy</button>
+            <div class="step-top">
+              <span class="step-num mono">02</span>
+              <span class="mono step-tag" data-i18n="qs.s2tag">Backend · Run</span>
             </div>
-            <p class="step-meta" data-i18n-html="qs.s2m">Emulator config: <code class="mono">{"api_base":"http://10.0.2.2:8080/api"}</code> · No pre-seeded demo account.</p>
+            <h3 data-i18n="qs.s2t">Start the FastAPI server</h3>
+            <p data-i18n-html="qs.s2d">Keep this terminal running while using the Android app. Runtime databases are created under <code>backend/data/</code> (<code>accounts.sqlite3</code> plus one SQLite file per account).</p>
+            <div class="os-panel" data-os-panel="win">
+              <div class="code-block">
+                <span class="code-lang mono">PowerShell</span>
+                <pre class="mono"><code>cd MONEY_BOT
+powershell -ExecutionPolicy Bypass -File .\scripts\START.ps1
+# Custom port/bind: .\scripts\START.ps1 -Port 8080 -BindAddress 0.0.0.0</code></pre>
+                <button type="button" class="copy-btn" data-copy="cd MONEY_BOT&#10;powershell -ExecutionPolicy Bypass -File .\scripts\START.ps1" data-i18n="qs.copy">Copy</button>
+              </div>
+            </div>
+            <div class="os-panel" data-os-panel="unix" hidden>
+              <div class="code-block">
+                <span class="code-lang mono">Bash</span>
+                <pre class="mono"><code>cd MONEY_BOT/backend
+../.venv/bin/python -m uvicorn app:app --host 0.0.0.0 --port 8080</code></pre>
+                <button type="button" class="copy-btn" data-copy="cd MONEY_BOT/backend&#10;../.venv/bin/python -m uvicorn app:app --host 0.0.0.0 --port 8080" data-i18n="qs.copy">Copy</button>
+              </div>
+            </div>
+            <p class="step-meta" data-i18n-html="qs.s2m">Check <code class="mono">http://127.0.0.1:8080/api/health</code> and interactive Swagger UI at <code class="mono">http://127.0.0.1:8080/docs</code>.</p>
           </article>
 
+          <!-- Step 03 -->
           <article class="step-card card reveal">
-            <span class="step-num mono">03</span>
-            <h3 data-i18n="qs.s3t">Run isolated verification</h3>
-            <p data-i18n="qs.s3d">All automated tests run against a temporary database so user data is never touched. Output verification artifacts outside the repository.</p>
-            <div class="code-block">
-              <pre class="mono"><code># Full cross-platform verifier (Python + eval + Android):
-python MONEY_BOT/scripts/verify.py --out /tmp/money-verification
-
-# Or backend + strict evaluation only:
-cd MONEY_BOT/backend
-python -m pytest -q</code></pre>
-              <button type="button" class="copy-btn" data-copy="python MONEY_BOT/scripts/verify.py --out /tmp/money-verification" data-i18n="qs.copy">Copy</button>
+            <div class="step-top">
+              <span class="step-num mono">03</span>
+              <span class="mono step-tag" data-i18n="qs.s3tag">Android 8.0+ · Build</span>
             </div>
-            <p class="step-meta" data-i18n-html="qs.s3m">See <a href="https://github.com/BinT3010/Money_Bot/blob/main/MONEY_BOT/README.md" target="_blank" rel="noopener noreferrer">MONEY_BOT/README.md</a> for TLS/remote demo instructions.</p>
+            <h3 data-i18n="qs.s3t">Build or download the Android APK</h3>
+            <p data-i18n-html="qs.s3d">Build locally with Gradle (or download the prebuilt <a href="https://github.com/BinT3010/Money_Bot/blob/main/MONEY_BOT/dist/MoneyBot-debug.apk" target="_blank" rel="noopener noreferrer">debug APK</a>). You can also open <code>MONEY_BOT/android</code> in Android Studio with Gradle JDK 17.</p>
+            <div class="os-panel" data-os-panel="win">
+              <div class="code-block">
+                <span class="code-lang mono">PowerShell</span>
+                <pre class="mono"><code>cd MONEY_BOT
+# Writes android/local.properties &amp; copies APK to dist/MoneyBot-debug.apk
+powershell -ExecutionPolicy Bypass -File .\scripts\BUILD_ANDROID.ps1</code></pre>
+                <button type="button" class="copy-btn" data-copy="cd MONEY_BOT&#10;powershell -ExecutionPolicy Bypass -File .\scripts\BUILD_ANDROID.ps1" data-i18n="qs.copy">Copy</button>
+              </div>
+            </div>
+            <div class="os-panel" data-os-panel="unix" hidden>
+              <div class="code-block">
+                <span class="code-lang mono">Bash</span>
+                <pre class="mono"><code>export ANDROID_HOME=/path/to/your/android-sdk
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+cd MONEY_BOT/android
+sh gradlew assembleDebug lintDebug --console=plain</code></pre>
+                <button type="button" class="copy-btn" data-copy="export ANDROID_HOME=/path/to/your/android-sdk&#10;export ANDROID_SDK_ROOT=&quot;$ANDROID_HOME&quot;&#10;cd MONEY_BOT/android&#10;sh gradlew assembleDebug lintDebug --console=plain" data-i18n="qs.copy">Copy</button>
+              </div>
+            </div>
+            <p class="step-meta" data-i18n-html="qs.s3m">To bake in a hosted HTTPS URL, pass <code class="mono">-PmoneybotHostedApiBase=https://demo.example.com/api</code> to Gradle.</p>
+          </article>
+
+          <!-- Step 04 -->
+          <article class="step-card card reveal">
+            <div class="step-top">
+              <span class="step-num mono">04</span>
+              <span class="mono step-tag" data-i18n="qs.s4tag">Android · Connect</span>
+            </div>
+            <h3 data-i18n="qs.s4t">Connect the app &amp; log a test expense</h3>
+            <p data-i18n-html="qs.s4d">Save a plain-text JSON file <code>moneybot-setup.txt</code> and copy it to the device. On the sign-in screen (or <strong>Tài khoản</strong>), tap <strong>Mở tệp cấu hình</strong> to load it.</p>
+            <div class="code-block">
+              <span class="code-lang mono">moneybot-setup.txt (Emulator)</span>
+              <pre class="mono"><code>{"api_base":"http://10.0.2.2:8080/api"}</code></pre>
+              <button type="button" class="copy-btn" data-copy="{&quot;api_base&quot;:&quot;http://10.0.2.2:8080/api&quot;}" data-i18n="qs.copy">Copy</button>
+            </div>
+            <ol class="mini-steps">
+              <li data-i18n-html="qs.s4l1"><strong>Real phone:</strong> replace with your operator’s HTTPS URL ending in <code>/api</code> (optional Base64 DER <code>ca_der</code> for private CA, optional <code>demo_key</code>).</li>
+              <li data-i18n-html="qs.s4l2"><strong>Create account:</strong> tap <em>Tạo tài khoản</em> (email + password &ge;8 chars with letters &amp; digits; no pre-seeded demo account).</li>
+              <li data-i18n-html="qs.s4l3"><strong>Smoke test:</strong> type <code>ăn trưa 45k</code> → review draft → <em>Xác nhận lưu</em> → open <em>Thống kê</em>.</li>
+            </ol>
+          </article>
+
+          <!-- Step 05 -->
+          <article class="step-card card reveal">
+            <div class="step-top">
+              <span class="step-num mono">05</span>
+              <span class="mono step-tag" data-i18n="qs.s5tag">Testing · Isolated</span>
+            </div>
+            <h3 data-i18n="qs.s5t">Run tests &amp; evaluation suite</h3>
+            <p data-i18n-html="qs.s5d">Tests run against a temporary <code>MONEYBOT_DATA</code> folder and loopback port <code>18080</code> so real user data is never touched. Android tests use Robolectric against the real FastAPI server.</p>
+            <div class="os-panel" data-os-panel="win">
+              <div class="code-block">
+                <span class="code-lang mono">PowerShell</span>
+                <pre class="mono"><code>cd MONEY_BOT
+powershell -ExecutionPolicy Bypass -File .\scripts\TEST.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\TEST.ps1 -IncludeAndroid</code></pre>
+                <button type="button" class="copy-btn" data-copy="cd MONEY_BOT&#10;powershell -ExecutionPolicy Bypass -File .\scripts\TEST.ps1&#10;powershell -ExecutionPolicy Bypass -File .\scripts\TEST.ps1 -IncludeAndroid" data-i18n="qs.copy">Copy</button>
+              </div>
+            </div>
+            <div class="os-panel" data-os-panel="unix" hidden>
+              <div class="code-block">
+                <span class="code-lang mono">Bash</span>
+                <pre class="mono"><code>cd MONEY_BOT
+.venv/bin/python scripts/verify.py --out /tmp/money-verification
+# Backend &amp; strict evaluation only:
+(cd backend &amp;&amp; ../.venv/bin/python -m pytest -q)
+.venv/bin/python evaluation/run_eval.py --strict</code></pre>
+                <button type="button" class="copy-btn" data-copy="cd MONEY_BOT&#10;.venv/bin/python scripts/verify.py --out /tmp/money-verification" data-i18n="qs.copy">Copy</button>
+              </div>
+            </div>
+            <p class="step-meta" data-i18n="qs.s5m">Always store verify output directories outside the repository. Core fallback: unittest on test_core.py.</p>
+          </article>
+
+          <!-- Step 06 -->
+          <article class="step-card card reveal">
+            <div class="step-top">
+              <span class="step-num mono">06</span>
+              <span class="mono step-tag" data-i18n="qs.s6tag">Optional · Remote &amp; LLM</span>
+            </div>
+            <h3 data-i18n="qs.s6t">HTTPS demo &amp; optional LLM item split</h3>
+            <p data-i18n-html="qs.s6d">For multi-device remote demos, run <code>DEMO.py</code> over TLS and set <code>MONEYBOT_SIGN_IN_ONLY=1</code>. To enable AI line-item suggestions (<code>POST /api/receipt/items</code>), keep the API key outside the repo.</p>
+            <div class="code-block">
+              <span class="code-lang mono">Server (Bash / sh)</span>
+              <pre class="mono"><code># TLS demo &amp; provisioned account:
+python scripts/DEMO.py --host 0.0.0.0 --port 8080 --tls-cert server.pem --tls-key server.key
+python scripts/DEMO_ACCOUNT.py --data-dir ~/.moneybot-demo teammate@example.com
+
+# Optional LLM gateway (key file outside repo):
+export MONEY_CHAT_AI_URL=https://api-fit.hcmus.edu.vn/v1/chat/completions
+export MONEY_CHAT_AI_MODEL=Qwen3.6-27B
+export MONEY_CHAT_AI_KEY_FILE=/path/outside/repo/llm-api</code></pre>
+              <button type="button" class="copy-btn" data-copy="python scripts/DEMO.py --host 0.0.0.0 --port 8080 --tls-cert server.pem --tls-key server.key&#10;python scripts/DEMO_ACCOUNT.py --data-dir ~/.moneybot-demo teammate@example.com" data-i18n="qs.copy">Copy</button>
+            </div>
+            <p class="step-meta" data-i18n-html="qs.s6m">Never commit <code>llm-api</code>, <code>.env</code>, <code>moneybot-setup.txt</code>, or <code>*.sqlite3</code>. See <a href="https://github.com/BinT3010/Money_Bot/blob/main/MONEY_BOT/README.md" target="_blank" rel="noopener noreferrer">MONEY_BOT/README.md</a> for full flags.</p>
           </article>
         </div>
 
