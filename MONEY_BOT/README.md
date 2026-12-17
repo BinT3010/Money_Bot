@@ -14,6 +14,10 @@ có phiên riêng. Demo từ xa dùng tài khoản được cấp trước và c
 Web mặc định dùng giao diện Android. Có thể đổi sang giao diện xanh lá ở
 trang đăng nhập hoặc mục Tài khoản. Lựa chọn được lưu trong trình duyệt.
 
+Sau khi quét, nút **Xem và phân loại từng món** mở văn bản OCR để duyệt trước
+khi gửi cho AI của trường. AI gợi ý danh mục cho từng món, kể cả khi hóa đơn
+thiếu dòng tổng hoặc giá của một món. Danh sách gợi ý dùng để kiểm tra.
+
 Trên máy chủ demo đã cài dịch vụ `moneybot-demo-tunnel.service`, điều khiển
 đường hầm HTTPS bằng lệnh sau:
 

@@ -36,7 +36,6 @@ export async function render(root, ctx) {
     action('Đọc hóa đơn', async () => apply(null, receipt.input.files[0] || new Blob())));
 
   const draft = state.draft;
-  const drafts = draft ? draftCard(draft) : null;
   const recognition = ctx.receiptText(draft);
   const aiText = field('Văn bản hóa đơn', { tag: 'textarea', rows: 6, maxlength: 12000 });
   aiText.input.value = recognition;
@@ -63,7 +62,7 @@ export async function render(root, ctx) {
   root.append(
     h('div', { class: 'screen-toolbar capture-toolbar' },
       action('＋ Thêm khoản chi', () => openTransactionEditor(ctx, null, ctx.refresh), 'primary')),
-    h('div', { class: 'panel-grid chat-layout' }, h('div', {}, drafts, messages),
+    h('div', { class: 'panel-grid chat-layout' }, h('div', {}, draft && draftCard(draft), messages),
       h('div', {}, receiptPanel, aiPanel)));
 
   function draftCard(entry) {
@@ -73,6 +72,9 @@ export async function render(root, ctx) {
     const target = { draft_id: entry.id, version: entry.version };
     const errors = Object.values(state.errors || {});
     const buttons = h('div', { class: 'actions' });
+    if (recognition.trim()) {
+      buttons.append(action('Xem và phân loại từng món', () => aiText.input.focus()));
+    }
     if (expense || bill) buttons.append(action('Sửa bản nháp', async () => {
       let editor;
       if (expense) editor = expenseFields(ctx.ui, fields);
