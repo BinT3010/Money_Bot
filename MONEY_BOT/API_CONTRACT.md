@@ -64,11 +64,13 @@ Example response for this synthetic receipt.
 ```
 
 `source_lines` are one-based line numbers in the submitted text. The category
-or printed amount may be `null` when unclear. The items are suggestions for
-review. Expenses are saved through the explicit chat confirmation action.
+or printed amount may be `null` when unclear. A price on the next line is
+included only when that line contains the price by itself. The response
+can retain verified items when other suggestions have invalid evidence.
+Expenses are saved through the explicit chat confirmation action.
 
 The classification endpoint returns `503` when the service configuration is
-missing or invalid and `502` when the provider fails or returns invalid data.
+missing or invalid and `502` when the provider fails or returns data with no verifiable suggestions.
 
-See the [demo instructions](README.md#apk-đăng-nhập-trực-tiếp) for Android
+See the [demo instructions](README.md#build-apk-cho-máy-chủ-https) for Android
 installation and hosted account provisioning.
