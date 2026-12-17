@@ -1,0 +1,16 @@
+{
+  "chat": "Ăn bún bò, 45k hôm nay",
+  "manual": {
+    "description": "Ăn bún bò",
+    "amount_vnd": 45000,
+    "category_id": "food"
+  },
+  "receipt": "MONEY_BOT/examples/hoa_don_mau.png",
+  "mixed_receipt_text": "Bánh mì 25.000 đ\nNước rửa chén 41.500 đ\nVé xem phim",
+  "notifications": {
+    "debit": "Bạn đã thanh toán 45.000đ cho Quán Demo. Lời nhắn: ăn bún bò",
+    "incoming": "Bạn đã nhận được 200.000đ từ Tài khoản Demo",
+    "otp": "Mã OTP của bạn là 000001",
+    "promo": "Giảm giá 20.000đ khi thanh toán hóa đơn điện"
+  }
+}

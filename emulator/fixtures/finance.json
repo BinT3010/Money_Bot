@@ -1,0 +1,332 @@
+{
+  "accounts": [
+    {
+      "email": "preview@moneybot.example",
+      "data": {
+        "expenses": [
+          {
+            "id": "05071dc2d6a9491eaba2abddcb1c8de7",
+            "date": "2026-12-13",
+            "amount_vnd": 340000,
+            "description": "Đồ gia dụng",
+            "category_id": "shopping",
+            "merchant": null
+          },
+          {
+            "id": "0a0bc402037f4b1d994a72eabfc1fd65",
+            "date": "2026-09-06",
+            "amount_vnd": 394000,
+            "description": "Đi chợ",
+            "category_id": "food",
+            "merchant": null
+          },
+          {
+            "id": "0dfb8bdc15a749a7b58ea26774d9b9fc",
+            "date": "2026-12-10",
+            "amount_vnd": 95000,
+            "description": "Ăn trưa",
+            "category_id": "food",
+            "merchant": null
+          },
+          {
+            "id": "14c1723e61624e88b4978fb48f00c9e0",
+            "date": "2026-10-14",
+            "amount_vnd": 170000,
+            "description": "Xem phim",
+            "category_id": "entertainment",
+            "merchant": null
+          },
+          {
+            "id": "1e5bf5fde52146e4b4aa2e12b34e7eee",
+            "date": "2026-12-12",
+            "amount_vnd": 150000,
+            "description": "Xăng xe",
+            "category_id": "transport",
+            "merchant": null
+          },
+          {
+            "id": "335ad9e0ce274f548b2f7ebe766f6def",
+            "date": "2026-12-16",
+            "amount_vnd": 70000,
+            "description": "Văn phòng phẩm",
+            "category_id": "other",
+            "merchant": null
+          },
+          {
+            "id": "3e2cd1df1cfe408ca335a0efed716730",
+            "date": "2026-07-10",
+            "amount_vnd": 270000,
+            "description": "Đi lại",
+            "category_id": "transport",
+            "merchant": null
+          },
+          {
+            "id": "3e4b86556a2349a1b8bd1383e042c002",
+            "date": "2026-10-06",
+            "amount_vnd": 426000,
+            "description": "Đi chợ",
+            "category_id": "food",
+            "merchant": null
+          },
+          {
+            "id": "4566218b2df5429baba5e7bf738373ac",
+            "date": "2026-12-17",
+            "amount_vnd": 126000,
+            "description": "Tiền nước · kỳ 2026-12",
+            "category_id": "utilities",
+            "merchant": null
+          },
+          {
+            "id": "4d72579084ee43dc9ac7709edeae11c7",
+            "date": "2026-09-12",
+            "amount_vnd": 530000,
+            "description": "Điện và nước",
+            "category_id": "utilities",
+            "merchant": null
+          },
+          {
+            "id": "53a1ead07c654f8e9317d08f09f56363",
+            "date": "2026-07-06",
+            "amount_vnd": 330000,
+            "description": "Đi chợ",
+            "category_id": "food",
+            "merchant": null
+          },
+          {
+            "id": "554475b21d52450286b119da1c97ab1a",
+            "date": "2026-12-15",
+            "amount_vnd": 210000,
+            "description": "Vé xem phim",
+            "category_id": "entertainment",
+            "merchant": null
+          },
+          {
+            "id": "60d1e6ace8f44905b8fd3e1aedeb1521",
+            "date": "2026-11-12",
+            "amount_vnd": 470000,
+            "description": "Điện và nước",
+            "category_id": "utilities",
+            "merchant": null
+          },
+          {
+            "id": "6681a3cc50e3442da40b0cff81df094b",
+            "date": "2026-08-12",
+            "amount_vnd": 560000,
+            "description": "Điện và nước",
+            "category_id": "utilities",
+            "merchant": null
+          },
+          {
+            "id": "66c5b8f1525747f99960bbffc81ac839",
+            "date": "2026-11-06",
+            "amount_vnd": 458000,
+            "description": "Đi chợ",
+            "category_id": "food",
+            "merchant": null
+          },
+          {
+            "id": "8a6a1adf19aa4d38873f1d563fe5d2be",
+            "date": "2026-08-08",
+            "amount_vnd": 594000,
+            "description": "Đồ gia dụng",
+            "category_id": "shopping",
+            "merchant": null
+          },
+          {
+            "id": "96cb8730fa8544c68afaa00df6c0ccdd",
+            "date": "2026-08-10",
+            "amount_vnd": 258000,
+            "description": "Đi lại",
+            "category_id": "transport",
+            "merchant": null
+          },
+          {
+            "id": "a0dc9a7395f14af4aba753ab46d1bf8d",
+            "date": "2026-11-14",
+            "amount_vnd": 170000,
+            "description": "Xem phim",
+            "category_id": "entertainment",
+            "merchant": null
+          },
+          {
+            "id": "a526295c28424595aaa220e17b44f76a",
+            "date": "2026-10-10",
+            "amount_vnd": 234000,
+            "description": "Đi lại",
+            "category_id": "transport",
+            "merchant": null
+          },
+          {
+            "id": "a6a7500a3aca4faab62fc49cd7476f40",
+            "date": "2026-07-08",
+            "amount_vnd": 650000,
+            "description": "Đồ gia dụng",
+            "category_id": "shopping",
+            "merchant": null
+          },
+          {
+            "id": "a76a6f0dd23e4fe3a88e0e5c09b6e79a",
+            "date": "2026-10-12",
+            "amount_vnd": 500000,
+            "description": "Điện và nước",
+            "category_id": "utilities",
+            "merchant": null
+          },
+          {
+            "id": "bbc2dc8f10e84f789e026ee0c7c9c120",
+            "date": "2026-12-06",
+            "amount_vnd": 420000,
+            "description": "Đi chợ cuối tuần",
+            "category_id": "food",
+            "merchant": null
+          },
+          {
+            "id": "c3b08352dde94440ae8d218f3fc6c349",
+            "date": "2026-11-08",
+            "amount_vnd": 426000,
+            "description": "Đồ gia dụng",
+            "category_id": "shopping",
+            "merchant": null
+          },
+          {
+            "id": "d75802bd418748b5bc6dc3078f9b5e0e",
+            "date": "2026-11-10",
+            "amount_vnd": 222000,
+            "description": "Đi lại",
+            "category_id": "transport",
+            "merchant": null
+          },
+          {
+            "id": "d968c19dcb1e49cca1c3214c7bb6557d",
+            "date": "2026-09-14",
+            "amount_vnd": 170000,
+            "description": "Xem phim",
+            "category_id": "entertainment",
+            "merchant": null
+          },
+          {
+            "id": "dc479677e58f47259a8da9979713c77b",
+            "date": "2026-07-12",
+            "amount_vnd": 590000,
+            "description": "Điện và nước",
+            "category_id": "utilities",
+            "merchant": null
+          },
+          {
+            "id": "dd4062424bcd49119440b4ae5f755b46",
+            "date": "2026-07-14",
+            "amount_vnd": 170000,
+            "description": "Xem phim",
+            "category_id": "entertainment",
+            "merchant": null
+          },
+          {
+            "id": "e14dff406bf646edb0a51d1c0326c345",
+            "date": "2026-09-08",
+            "amount_vnd": 538000,
+            "description": "Đồ gia dụng",
+            "category_id": "shopping",
+            "merchant": null
+          },
+          {
+            "id": "e58c2a6dc91f497ea59e82d28fb6fc87",
+            "date": "2026-08-06",
+            "amount_vnd": 362000,
+            "description": "Đi chợ",
+            "category_id": "food",
+            "merchant": null
+          },
+          {
+            "id": "e6f87e20b62c471881711ec8b4a5bd3a",
+            "date": "2026-08-14",
+            "amount_vnd": 170000,
+            "description": "Xem phim",
+            "category_id": "entertainment",
+            "merchant": null
+          },
+          {
+            "id": "e9da5a7d5c0748878402047eaadff589",
+            "date": "2026-10-08",
+            "amount_vnd": 482000,
+            "description": "Đồ gia dụng",
+            "category_id": "shopping",
+            "merchant": null
+          },
+          {
+            "id": "f75bd7430b624bf8a657e83e53971bb3",
+            "date": "2026-09-10",
+            "amount_vnd": 246000,
+            "description": "Đi lại",
+            "category_id": "transport",
+            "merchant": null
+          }
+        ],
+        "budgets": [
+          {
+            "month": "2026-12",
+            "total": 3000000,
+            "limits": "{\"entertainment\": 350000, \"food\": 500000, \"other\": 150000, \"shopping\": 600000, \"transport\": 350000, \"utilities\": 850000}",
+            "threshold": 80
+          }
+        ],
+        "bills": [
+          {
+            "id": "95f539d0817a4b89b509e1a68d320913",
+            "name": "Tiền nước",
+            "amount_vnd": 126000,
+            "due_day": 15,
+            "start_month": "2026-12",
+            "end_month": null
+          },
+          {
+            "id": "b3582b36605e4b5bac13e81b3e198001",
+            "name": "Internet",
+            "amount_vnd": 240000,
+            "due_day": 17,
+            "start_month": "2026-12",
+            "end_month": null
+          },
+          {
+            "id": "f5523fb1962443979b14b8c8da97fbde",
+            "name": "Tiền điện",
+            "amount_vnd": 385000,
+            "due_day": 19,
+            "start_month": "2026-12",
+            "end_month": null
+          }
+        ],
+        "paid_periods": [
+          {
+            "period_id": "95f539d0817a4b89b509e1a68d320913:2026-12"
+          }
+        ],
+        "payments": [
+          {
+            "period_id": "95f539d0817a4b89b509e1a68d320913:2026-12",
+            "expense_id": "4566218b2df5429baba5e7bf738373ac",
+            "paid_on": "2026-12-17"
+          }
+        ]
+      }
+    },
+    {
+      "email": "momo@moneybot.example",
+      "data": {
+        "expenses": [
+          {
+            "id": "d6b9c4a1fee44d70a153d28411a87f2f",
+            "date": "2026-12-17",
+            "amount_vnd": 45000,
+            "description": "ăn bún bò",
+            "category_id": "food",
+            "merchant": "Quán Demo"
+          }
+        ],
+        "budgets": [],
+        "bills": [],
+        "paid_periods": [],
+        "payments": []
+      }
+    }
+  ]
+}

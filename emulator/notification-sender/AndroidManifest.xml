@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.mservice.momotransfer">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <application android:label="MoMo · Bộ thử mô phỏng">
+        <receiver android:name=".PostDemo" android:exported="true"/>
+    </application>
+</manifest>

@@ -1,0 +1,9 @@
+Device: MoneyBotDemo_API35, Android 35 Google APIs x86_64
+Workload: signed in after a synthetic MoMo draft and confirmation
+Configured guest RAM: 2560 MiB
+           Java Heap:    10504                          26640
+         Native Heap:    11916                          12912
+           TOTAL PSS:    45016            TOTAL RSS:   148072       TOTAL SWAP PSS:      453
+Measured host emulator RSS (KiB): 3265148
+
+PSS is the app's proportional share of resident memory.
