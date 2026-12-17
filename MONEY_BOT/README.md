@@ -8,8 +8,7 @@
 
 Khởi động FastAPI theo hướng dẫn bên dưới rồi mở `http://127.0.0.1:8080/web/`.
 Bản web dùng cùng tài khoản, API và SQLite với Android. Bản nháp chat trên web
-có phiên riêng. Demo từ xa dùng tài khoản được cấp trước và có thể mở trên
-điện thoại hoặc máy tính.
+có phiên riêng. Máy chủ demo có thể mở đăng ký cho cả hai ứng dụng.
 
 Web mặc định dùng giao diện Android. Sau khi đăng nhập, chọn **Giao diện**
 trong mục **Tài khoản** để chuyển sang giao diện xanh lá. Lựa chọn được lưu
@@ -46,8 +45,8 @@ Giữ terminal chạy. Kiểm tra `http://127.0.0.1:8080/api/health`; tài liệ
 `MONEY_BOT/android` rồi cài `app/build/outputs/apk/debug/app-debug.apk` lên máy
 Android 8 trở lên hoặc emulator.
 
-- Emulator Android Studio: tạo tệp văn bản với nội dung `{"api_base":"http://10.0.2.2:8080/api"}`, sao chép vào emulator và chọn **Mở tệp cấu hình**.
-- Điện thoại thật: dùng tệp cấu hình HTTPS do người vận hành cung cấp như mô tả ở phần demo.
+- Emulator Android Studio: bản build mặc định kết nối đến `http://10.0.2.2:8080/api`.
+- Điện thoại thật: cài bản APK đã build với URL HTTPS của máy chủ theo hướng dẫn dưới đây.
 - Bấm **Tạo tài khoản**, nhập email và mật khẩu có chữ/số, tối thiểu 8 ký tự. Không có tài khoản/mật khẩu demo cài sẵn, không cần email xác minh.
 - Nhập `ăn trưa 45k` → kiểm tra bản nháp → **Xác nhận lưu** → tab **Thống kê**.
 - Gửi cùng yêu cầu hai lần hoặc mở lại app: hệ thống dùng khóa chống lặp; nếu mất mạng bấm **Kiểm tra yêu cầu đang chờ**. Không xóa dữ liệu app khi còn yêu cầu chưa rõ kết quả.
@@ -60,89 +59,37 @@ Lần đầu trên máy khác:
 
 ### Demo nhiều máy Android
 
-#### APK đăng nhập trực tiếp
+#### Build APK cho máy chủ HTTPS
 
-Bản [APK demo 2.3.2](dist/MoneyBot-debug.apk) cài được trên Android 8 trở lên
-và mở thẳng màn hình đăng nhập qua HTTPS. Đăng nhập bằng email và mật khẩu do
-người vận hành cấp. APK dùng địa chỉ Cloudflare Quick Tunnel hiện tại. Khi địa chỉ
-đổi, chọn **Mở tệp cấu hình** ở màn hình đăng nhập hoặc **Tài khoản** và mở tệp
-có `api_base` mới. Hoàn tất yêu cầu đang chờ trước khi đổi máy chủ.
-
-[Hợp đồng API](API_CONTRACT.md) mô tả đăng nhập, tải hóa đơn và phân loại từng
-món. Có thể nhập tệp [OpenAPI](openapi.json) vào công cụ kiểm thử API.
-
-Đặt `MONEYBOT_SIGN_IN_ONLY=1` ở máy chủ và bỏ cấu hình mã demo dùng chung của chế độ
-mở tệp. Tạo tài khoản ngay trên máy chủ bằng lệnh sau, với cùng thư mục dữ liệu
-mà dịch vụ đang dùng:
-
-```sh
-python scripts/DEMO_ACCOUNT.py --data-dir /path/to/demo-data teammate@example.com
-```
-
-Sau khi nhập mật khẩu tại terminal, chia sẻ thông tin tài khoản qua kênh riêng.
-Build bản APK trỏ vào địa chỉ HTTPS từ thư mục `MONEY_BOT/android`:
+Từ thư mục `MONEY_BOT/android`, đặt URL công khai của API lúc build.
 
 ```sh
 sh gradlew assembleDebug -PmoneybotHostedApiBase=https://demo.example.com/api
 ```
 
-Ứng dụng chỉ cần email và mật khẩu. Dùng tên miền ổn định để giữ nguyên APK khi
-khởi động lại đường hầm. APK chỉ chứa địa chỉ công khai của máy chủ.
-
-#### APK dùng tệp cấu hình
-
-Build APK bằng `sh gradlew assembleDebug` trong `MONEY_BOT/android`, rồi cài
-`app/build/outputs/apk/debug/app-debug.apk` trên điện thoại Android 8 trở lên.
-Với cấu hình LAN, điện thoại và máy chủ cần cùng mạng Wi-Fi hoặc LAN.
-Với cấu hình từ xa, điện thoại cần truy cập được địa chỉ HTTPS của máy chủ.
-Chọn **Mở tệp cấu hình**
-trong app, chọn tệp `moneybot-setup.txt` do người vận hành gửi riêng và tạo tài
-khoản thử. Trên tài khoản đã đăng nhập, có thể cập nhật tệp trong màn hình
-**Tài khoản**.
-
-Bấm **Quét → Dán văn bản hóa đơn** để gửi văn bản. Sau khi quét ảnh, nút
-**Phân loại từng món bằng AI** mở văn bản OCR cho bạn xem và sửa trước khi gửi.
-Máy chủ gửi phần văn bản đã chọn đến mô hình của trường. App hiển thị món hàng,
-danh mục và số tiền in trên hóa đơn để đối chiếu. Kết quả là gợi ý. Luồng lưu
-khoản chi vẫn yêu cầu xác nhận.
+Cài `app/build/outputs/apk/debug/app-debug.apk` trên Android 8 trở lên. Ứng dụng
+kết nối trực tiếp đến URL đã build. Dùng tên miền ổn định để giữ nguyên APK
+khi khởi động lại đường hầm.
 
 #### Cấu hình máy chủ
 
-Trong thư mục `MONEY_BOT`, dùng Python 3.12 đã cài `backend/requirements.txt`.
-Địa chỉ HTTPS trong tệp của điện thoại cần khớp với chứng chỉ máy chủ. Ví dụ,
-để chạy máy chủ HTTPS trong VM phía sau cổng chuyển tiếp LAN:
+Chạy FastAPI với `MONEYBOT_SIGN_IN_ONLY=1` để bảo vệ các tuyến dữ liệu bằng
+phiên tài khoản và ẩn tài liệu API của máy chủ demo. Đặt thêm
+`MONEYBOT_ALLOW_REGISTRATION=1` để bật **Tạo tài khoản** trên web và cho phép
+đăng ký từ APK. Các bản demo cấp sẵn tài khoản có thể dùng lệnh sau với cùng
+thư mục dữ liệu mà dịch vụ đang dùng.
 
 ```sh
-python scripts/DEMO.py --host 0.0.0.0 --port 8080 --tls-cert /path/to/server.pem --tls-key /path/to/server.key
+python scripts/DEMO_ACCOUNT.py --data-dir /path/to/demo-data teammate@example.com
 ```
 
-Công cụ lưu dữ liệu thử trong `~/.moneybot-demo` theo mặc định. Cấu hình
-`MONEY_CHAT_AI_URL` và `MONEY_CHAT_AI_MODEL` trên máy chủ. Đặt
-`MONEY_CHAT_AI_KEY_FILE` thành đường dẫn tới tệp khóa có quyền đọc hạn chế,
-chẳng hạn tệp do `LoadCredential=` của systemd cấp cho tiến trình.
+Để chạy qua HTTPS, dùng reverse proxy hoặc cấu hình chứng chỉ của
+`scripts/DEMO.py`. Cấu hình `MONEY_CHAT_AI_URL`, `MONEY_CHAT_AI_MODEL` và
+`MONEY_CHAT_AI_KEY_FILE` trên máy chủ để bật phân loại từng món. Tệp khóa nằm
+ngoài repository dưới quyền đọc của tài khoản chạy dịch vụ.
 
-Tệp `moneybot-setup.txt` của điện thoại là JSON với `api_base` chứa URL HTTPS
-kết thúc bằng `/api`. Với CA riêng cho demo, `ca_der` là chứng chỉ CA ở dạng
-DER mã hóa Base64. Khi dùng chứng chỉ do CA công cộng ký, có thể bỏ trường đó.
-`demo_key` là mã riêng cho tính năng AI. Đặt
-`MONEYBOT_RECEIPT_ACCESS_HASH_FILE` thành đường dẫn tới tệp chỉ chứa SHA-256
-của mã này dưới dạng hex. Để thu hồi mã cũ, thay hash và gửi tệp cấu hình mới.
-Nếu dùng `LoadCredential=` để cấp tệp hash, khởi động lại dịch vụ sau khi thay.
-Dùng kênh chia sẻ riêng để gửi tệp cấu hình. Lưu khóa của trường và khóa riêng
-của chứng chỉ trên hệ thống vận hành.
-
-Đối với bản dùng tệp cấu hình qua Internet, đặt `MONEYBOT_REQUIRE_DEMO_KEY=1` trước khi mở
-đường hầm HTTPS. Máy chủ yêu cầu mã demo cho mọi yêu cầu, kể cả đăng ký và đăng
-nhập. Phiên tài khoản vẫn cần thiết để truy cập dữ liệu riêng. Xác minh truy cập
-ẩn danh nhận mã HTTP 403 trước khi chia sẻ địa chỉ. Với Cloudflare Quick Tunnel,
-lấy URL HTTPS do tiến trình in ra rồi đặt `api_base` trong tệp cấu hình thành
-URL đó kèm `/api`. Bỏ `ca_der` khỏi tệp cho URL HTTPS có chứng chỉ công cộng.
-Địa chỉ thử nghiệm thay đổi khi tạo đường hầm mới. Điện thoại cần bản APK
-2.2.0 trở lên để tự gửi mã demo cả khi đăng nhập.
-
-Build bằng `sh gradlew assembleDebug` trong `MONEY_BOT/android`. APK ở
-`app/build/outputs/apk/debug/app-debug.apk`. Dùng tài khoản thử và hóa đơn
-giả lập trong [examples](examples).
+[Hợp đồng API](API_CONTRACT.md) mô tả đăng ký, tải hóa đơn và phân loại từng
+món. Dùng hóa đơn mô phỏng trong [examples](examples) để thử.
 
 ## Dùng các chức năng
 

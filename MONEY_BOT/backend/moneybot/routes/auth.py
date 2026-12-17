@@ -24,24 +24,27 @@ class Appearance(StrictModel):
 
 
 def register(app, d):
-    login_slots = BoundedSemaphore(2)
+    credential_slots = BoundedSemaphore(2)
+
+    def authenticate(operation, body):
+        if not d.hosted:
+            return operation(body.email, body.password)
+        if not credential_slots.acquire(blocking=False):
+            raise HTTPException(429, "Hệ thống đang xử lý yêu cầu tài khoản. Hãy thử lại.")
+        try:
+            return operation(body.email, body.password)
+        finally:
+            credential_slots.release()
 
     @app.post("/api/auth/register")
     def register_account(body: Credentials):
-        if d.sign_in_only:
+        if not d.registration_enabled:
             raise HTTPException(403, "Tài khoản do người quản lý demo cấp.")
-        return d.auth.register(body.email, body.password)
+        return authenticate(d.auth.register, body)
 
     @app.post("/api/auth/login")
     def login(body: Credentials):
-        if not d.sign_in_only:
-            return d.auth.login(body.email, body.password)
-        if not login_slots.acquire(blocking=False):
-            raise HTTPException(429, "Đăng nhập đang bận. Hãy thử lại.")
-        try:
-            return d.auth.login(body.email, body.password)
-        finally:
-            login_slots.release()
+        return authenticate(d.auth.login, body)
 
     @app.post("/api/auth/logout")
     def logout(t: str = Depends(d.token), uid: str = Depends(d.user)):

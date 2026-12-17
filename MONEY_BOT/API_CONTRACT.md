@@ -2,12 +2,14 @@
 
 The [OpenAPI export](openapi.json) lists the development server routes and
 request schemas. A local server also serves interactive API documentation at
-`/docs`. The hosted Android demo uses operator-provisioned accounts.
+`/docs`. For hosted demos, set `MONEYBOT_ALLOW_REGISTRATION=1` alongside
+`MONEYBOT_SIGN_IN_ONLY=1` to allow self-registration. Data routes still require
+a session token.
 
 | Method | Path |
 |---|---|
 | GET | `/api/health` |
-| POST | `/api/auth/register` (development and configuration-file demo) |
+| POST | `/api/auth/register` (when registration is enabled) |
 | POST | `/api/auth/login` |
 | POST | `/api/auth/logout` |
 | POST | `/api/auth/change-password` |
@@ -33,7 +35,7 @@ request schemas. A local server also serves interactive API documentation at
 | PUT | `/api/transactions/{rid}` |
 | DELETE | `/api/transactions/{rid}` |
 
-Login accepts an `email` and `password` as JSON and returns a `token`. Send
+Registration and login accept an `email` and `password` as JSON and return a `token`. Send
 `Authorization: Bearer <token>` on authenticated requests. Uploads to
 `/api/chat/android/receipt` use a multipart field named `file`. Receipt
 uploads and chat actions require an `Idempotency-Key`. Reuse the same key

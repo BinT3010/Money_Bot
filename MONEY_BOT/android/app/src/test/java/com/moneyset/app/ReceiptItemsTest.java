@@ -89,7 +89,7 @@ public class ReceiptItemsTest {
     @Test public void itemSuggestionsSendOnlyTextAndDoNotQueueFailedResults() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
         ApiClient client = new ApiClient(context);
-        assertEquals(BuildConfig.HOSTED_API_BASE, client.base());
+        assertEquals(ApiClient.hosted() ? BuildConfig.HOSTED_API_BASE : "http://10.0.2.2:8080/api", client.base());
         try (MockWebServer server = new MockWebServer()) {
             server.enqueue(new MockResponse().setResponseCode(502).setBody("{\"message\":\"Try again\"}"));
             client.configure(parse(new JSONObject().put("api_base", server.url("/api").toString())));

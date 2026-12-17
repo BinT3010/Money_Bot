@@ -27,11 +27,32 @@ def test_index_is_served_with_shell(client):
 
 def test_hosted_web_has_sign_in_only(tmp_path, monkeypatch):
     monkeypatch.setenv("MONEYBOT_SIGN_IN_ONLY", "1")
+    monkeypatch.delenv("MONEYBOT_ALLOW_REGISTRATION", raising=False)
     with TestClient(create_app(tmp_path)) as client:
         assert client.get("/", follow_redirects=False).headers["location"] == "/web/"
         assert client.get("/web/").status_code == 200
         assert client.get("/web/config.json").json() == {"registration": False}
+        assert client.post("/api/auth/register", json={}).status_code == 403
         assert client.get("/api/transactions?month=2026-12").status_code == 401
+
+
+def test_hosted_registration_is_opt_in_and_private(tmp_path, monkeypatch):
+    monkeypatch.setenv("MONEYBOT_SIGN_IN_ONLY", "1")
+    monkeypatch.setenv("MONEYBOT_ALLOW_REGISTRATION", "1")
+    details = {"email": "hosted-registration@example.test", "password": "Registration123"}
+    with TestClient(create_app(tmp_path)) as client:
+        assert client.get("/web/config.json").json() == {"registration": True}
+        assert client.get("/openapi.json").status_code == 404
+        assert client.get("/api/auth/appearance").status_code == 401
+        response = client.post("/api/auth/register", json=details)
+        assert response.status_code == 200
+        assert response.headers["Cache-Control"] == "private, no-store"
+        assert response.json()["email"] == details["email"]
+        token = response.json()["token"]
+        assert client.get("/api/auth/appearance", headers={"Authorization": f"Bearer {token}"}).status_code == 200
+        assert client.post("/api/auth/register", json=details).status_code == 400
+        assert client.post("/api/auth/register", content=b"x" * 4097).status_code == 413
+        assert client.post("/api/auth/login", json=details).status_code == 200
 
 
 def test_bare_web_path_redirects_to_index(client):

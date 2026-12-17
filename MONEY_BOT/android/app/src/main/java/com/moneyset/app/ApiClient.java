@@ -32,7 +32,7 @@ public final class ApiClient {
         if (hosted() && !hasPendingRequest) {
             session.setHostedBase(BuildConfig.HOSTED_API_BASE);
         } else {
-            session.restoreLegacyBase(hasPendingRequest);
+            session.restoreLegacyBase();
         }
     }
     static boolean hosted() { return !BuildConfig.HOSTED_API_BASE.isEmpty(); }
