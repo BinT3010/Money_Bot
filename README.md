@@ -1,6 +1,6 @@
 # Money Bot
 
-Money Bot là trợ lý quản lý chi tiêu cá nhân của **Nhóm 6**, môn **CSC10014 – Computational Thinking**. Ứng dụng Android ghi chi bằng văn bản, biểu mẫu, ảnh hóa đơn hoặc thông báo MoMo. Máy chủ Python xử lý dữ liệu, tổng hợp chi tiêu theo danh mục, theo dõi ngân sách và nhắc hạn hóa đơn.
+Money Bot là trợ lý quản lý chi tiêu cá nhân của **Nhóm 4**, môn **CSC10014 – Computational Thinking**. Ứng dụng Android ghi chi bằng văn bản, biểu mẫu, ảnh hóa đơn hoặc thông báo MoMo. Máy chủ Python xử lý dữ liệu, tổng hợp chi tiêu theo danh mục, theo dõi ngân sách và nhắc hạn hóa đơn.
 
 ## Thành viên nhóm
 
