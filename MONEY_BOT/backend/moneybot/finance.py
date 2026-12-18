@@ -101,6 +101,18 @@ class FinanceStore(BillsMixin, BudgetMixin, SQLiteStore):
             return json.loads(row["response"])
         return None
 
+    def receipt_text(self, draft_id):
+        with self.connection() as db:
+            row = db.execute(
+                """SELECT json_extract(response, '$.ocr_text')
+                   FROM requests
+                   WHERE json_type(response, '$.ocr_text') = 'text'
+                     AND json_extract(response, '$.draft.id') = ?
+                   LIMIT 1""",
+                (draft_id,),
+            ).fetchone()
+        return row[0] if row else None
+
     def update_expense(self, rid, fields, today, delete=False):
         with self.atomic() as db:
             old = db.execute("SELECT * FROM expenses WHERE id=?", (rid,)).fetchone()

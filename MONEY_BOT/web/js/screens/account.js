@@ -28,7 +28,7 @@ export async function render(root, ctx) {
   }
 
   root.append(
-    card(h('h2', {}, 'Tài khoản đang đăng nhập'), h('p', {}, ctx.api.session.email()),
+    card(h('h2', {}, 'Tài khoản đang đăng nhập'), h('p', { class: 'account-email' }, ctx.api.session.email()),
       h('div', { class: 'actions' }, action('Đổi mật khẩu', changePassword), action('Đăng xuất', logout, 'danger'))),
-    card(themePicker()));
+    card(themePicker(ctx)));
 }

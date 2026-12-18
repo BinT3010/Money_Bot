@@ -1,37 +1,63 @@
 # Money Bot
 
-Ứng dụng được hỗ trợ là **Android Java + Python FastAPI** trong `MONEY_BOT/`.
-Java và Kotlin trong repository đều là ứng dụng Android; Java không phải web UI.
-Xem [hướng dẫn chạy và kiểm thử](MONEY_BOT/README.md).
+Money Bot là trợ lý quản lý chi tiêu cá nhân của **Nhóm 6**, môn **CSC10014 – Computational Thinking**. Ứng dụng Android ghi chi bằng văn bản, biểu mẫu, ảnh hóa đơn hoặc thông báo MoMo. Máy chủ Python xử lý dữ liệu, tổng hợp chi tiêu theo danh mục, theo dõi ngân sách và nhắc hạn hóa đơn.
 
-| Thư mục | Trạng thái |
-|---|---|
-| MONEY_BOT/android | Android Java được hỗ trợ |
-| MONEY_BOT/backend/moneybot | Backend chính, một kho tài chính cho mỗi tài khoản |
-| MONEY_BOT/evaluation | Bộ đo theo mục tiêu của báo cáo |
-| FE | Android Kotlin/Compose tham khảo, không phải client đang được hỗ trợ |
-| CHAT | Prototype Streamlit/terminal tham khảo |
-| Reminder | Prototype nhắc hóa đơn tham khảo |
+## Thành viên nhóm
 
-## Tài liệu và cách làm việc
+| Họ và tên | Vai trò trong nhóm |
+| --- | --- |
+| Nguyễn Phạm Trung Dũng | Trưởng nhóm |
+| Đỗ Nhật Minh | Phó nhóm |
+| Nguyễn Mạnh Cường | Thành viên |
+| Hồ Thái Nguyên | Thành viên |
+| Phan Xuân Phúc | Thành viên |
+| Vũ Đức Duy | Thành viên |
 
-Đọc [AGENTS.md](AGENTS.md) và [CONTRIBUTING.md](CONTRIBUTING.md) trước khi sửa code.
-AGENTS.md quy định thao tác của agent; CONTRIBUTING.md quy định tích hợp nhóm.
-Money_BOT.tex quy định yêu cầu sản phẩm và ngưỡng nghiệm thu. Mô tả Streamlit trong
-báo cáo phản ánh thiết kế trước đây; kiến trúc triển khai hiện tại là Java/FastAPI.
-README của các prototype chỉ áp dụng cho prototype đó. Hợp đồng API hiện tại được
-khai báo trong backend/moneybot/routes và hiển thị ở /openapi.json, /docs.
-Nếu yêu cầu và triển khai mâu thuẫn, báo cáo để nhóm quyết định, không tự đổi mục tiêu.
+Xem [báo cáo dự án](Money_BOT.tex) để biết mục tiêu và phân công ở giai đoạn phân tích.
 
-Không đồng bộ hoặc xóa các nhánh feature/* và experiment/* chỉ vì chúng đứng sau main.
+## Cài đặt và chạy
 
-## Phân công theo nhánh
+Cài **Git** và **Python 3.12**. Để build ứng dụng, cài thêm **JDK 17** và dùng Android Studio để cài **Android SDK Platform 35**, **Build Tools 34.0.0** và **Platform Tools**. Nếu dùng máy ảo, cài thêm Android Emulator và tạo một thiết bị trong Device Manager.
 
-Agent đọc [hướng dẫn công việc theo nhánh](docs/BRANCH_TASKS.md) sau AGENTS.md.
-Ba luồng chính hiện có: expense-capture, budget, bills; evaluation đo và báo cáo độc lập.
-Luồng kế tiếp bổ sung dải hạn mức hợp lý do backend tính cho danh mục thiết yếu.
-Xem [ranh giới frontend/backend](docs/FRONTEND_BACKEND_BOUNDARY.md) và
-[quy trình staging](docs/AUTONOMOUS_WORKFLOW.md). Nhánh merchant/OCR cũ đã xóa sau khi giữ toàn bộ commit; công việc mới hợp nhất
-vào expense-capture. Agent bắt đầu theo checklist trong BRANCH_TASKS.md.
-Main chỉ nhận thay đổi code sau khi người dùng duyệt; cập nhật tài liệu không
-tự cấp quyền merge code. Công việc mới bắt đầu từ nhánh được phân công trên staging.
+### 1. Khởi động máy chủ
+
+```sh
+git clone https://github.com/BinT3010/Money_Bot.git
+cd Money_Bot
+```
+
+**Linux và macOS**
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r MONEY_BOT/backend/requirements.txt
+.venv/bin/python MONEY_BOT/scripts/DEMO.py
+```
+
+**Windows PowerShell**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r MONEY_BOT/backend/requirements.txt
+.\.venv\Scripts\python.exe MONEY_BOT\scripts\DEMO.py
+```
+
+Giữ máy chủ chạy và mở [trang kiểm tra API](http://127.0.0.1:8080/api/health). Máy chủ mặc định lưu dữ liệu thử trong `~/.moneybot-demo`.
+
+### 2. Build và cài APK
+
+Mở thư mục `MONEY_BOT/android` trong Android Studio, chọn **Gradle JDK 17** và chạy app trên thiết bị. Có thể build từ terminal trong thư mục đó bằng `sh gradlew assembleDebug` trên Linux/macOS hoặc `.\gradlew.bat assembleDebug` trên Windows. APK nằm ở `app/build/outputs/apk/debug/app-debug.apk`.
+
+### 3. Kết nối ứng dụng
+
+Bản build mặc định trên máy ảo tự kết nối đến `http://10.0.2.2:8080/api`.
+Chọn **Tạo tài khoản** trong ứng dụng, nhập `ăn trưa 45k`, xác nhận bản nháp
+và mở **Thống kê** để xem khoản chi. Trên điện thoại thật, cài bản APK đã
+cấu hình sẵn URL HTTPS của máy chủ.
+
+## Tài liệu
+
+- [Hướng dẫn ứng dụng và triển khai](MONEY_BOT/README.md)
+- [Hợp đồng API](MONEY_BOT/API_CONTRACT.md)
+- [Bản demo web và Android có dữ liệu mô phỏng](https://github.com/BinT3010/Money_Bot/tree/experiment/emulator)
+- [Hướng dẫn đóng góp và kiểm thử](CONTRIBUTING.md)

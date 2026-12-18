@@ -33,7 +33,7 @@ public class ReceiptItemsTest {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
         JSONObject item = new JSONObject().put("name", "BÁNH MÌ").put("category_id", "food")
             .put("amount_text", JSONObject.NULL);
-        ReceiptItems.show(activity, new JSONArray().put(item));
+        ReceiptItems.show(activity, new JSONArray().put(item), 0);
         ArrayList<View> matches = new ArrayList<>();
         ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView()
             .findViewsWithText(matches, activity.label("food"), View.FIND_VIEWS_WITH_TEXT);
@@ -89,7 +89,7 @@ public class ReceiptItemsTest {
     @Test public void itemSuggestionsSendOnlyTextAndDoNotQueueFailedResults() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
         ApiClient client = new ApiClient(context);
-        assertEquals(BuildConfig.HOSTED_API_BASE, client.base());
+        assertEquals(ApiClient.hosted() ? BuildConfig.HOSTED_API_BASE : "http://10.0.2.2:8080/api", client.base());
         try (MockWebServer server = new MockWebServer()) {
             server.enqueue(new MockResponse().setResponseCode(502).setBody("{\"message\":\"Try again\"}"));
             client.configure(parse(new JSONObject().put("api_base", server.url("/api").toString())));

@@ -6,12 +6,12 @@ export async function render(root, ctx) {
   const state = await ctx.api.call('GET', PATH);
   const { h, card, action, field, formDialog, confirmDialog, money, categoryLabel, error } = ctx.ui;
 
-  async function apply(body, file) {
+  const draft = state.draft;
+  const recognition = state.ocr_text || '';
+
+  async function apply(body) {
     try {
-      const result = file
-        ? await ctx.api.upload(PATH + '/receipt', file)
-        : await ctx.api.call('POST', PATH, body);
-      ctx.rememberReceipt(result);
+      await ctx.api.call('POST', PATH, body);
       await ctx.refresh();
     } finally { ctx.pendingStatus(); }
   }
@@ -33,31 +33,49 @@ export async function render(root, ctx) {
 
   const receipt = field('Ảnh hoặc PDF', { type: 'file', accept: 'image/*,application/pdf,.pdf' });
   const receiptPanel = card(h('h2', {}, 'Quét hóa đơn'), receipt.field,
-    action('Đọc hóa đơn', async () => apply(null, receipt.input.files[0] || new Blob())));
+    action('Đọc hóa đơn', async () => {
+      const file = receipt.input.files[0];
+      if (!file) throw new Error('Hãy chọn ảnh hoặc PDF.');
+      if (state.pending) throw new Error('Hãy kiểm tra kết quả lưu đang chờ trước khi đọc hóa đơn mới.');
+      const replacement = draft && {
+        replace_draft_id: draft.id, replace_draft_version: draft.version,
+      };
+      if (replacement && !await confirmDialog('Thay bản nháp bằng hóa đơn mới?', null, 'Thay bản nháp')) return;
+      try {
+        await ctx.api.upload(PATH + '/receipt', file, replacement);
+        await ctx.refresh();
+        document.getElementById('receipt-review')?.scrollIntoView({ block: 'nearest' });
+      } finally { ctx.pendingStatus(); }
+    }));
 
-  const draft = state.draft;
-  const recognition = ctx.receiptText(draft);
   const aiText = field('Văn bản hóa đơn', { tag: 'textarea', rows: 6, maxlength: 12000 });
   aiText.input.value = recognition;
   const aiResults = h('div', { class: 'item-results', 'aria-live': 'polite' });
-  const aiPanel = card(h('h2', {}, 'Phân loại từng món · AI của trường'), aiText.field,
-    action('Phân loại văn bản', async () => {
-      const text = aiText.input.value.trim();
-      if (!text) throw new Error('Chưa có văn bản hóa đơn.');
-      aiResults.replaceChildren(h('p', { class: 'muted' }, 'Đang phân loại…'));
-      try {
-        const result = await ctx.api.call('POST', '/receipt/items', { text });
-        aiResults.replaceChildren(result.items.length
-          ? h('ul', { class: 'clean-list' }, result.items.map(item =>
-            h('li', {}, h('div', {}, h('strong', {}, item.name),
-              h('small', { class: 'cell-subtitle' }, categoryLabel(item.category_id))),
-              item.amount_text == null ? null : h('span', { class: 'num' }, item.amount_text + ' đ'))))
-          : h('p', { class: 'empty' }, 'Chưa tìm thấy món hàng trong văn bản.'));
-      } catch (problem) {
-        aiResults.replaceChildren();
-        throw problem;
-      }
-    }), aiResults);
+  const verifiedTotal = draft?.fields.receipt_total_vnd;
+  const classify = action('Phân loại bằng AI', async () => {
+    const text = aiText.input.value.trim();
+    if (!text) {
+      aiResults.replaceChildren(h('p', { class: 'attention' }, 'Nhập văn bản hóa đơn.'));
+      aiText.input.focus();
+      return;
+    }
+    aiResults.replaceChildren(h('p', { class: 'muted' }, 'Đang phân loại…'));
+    try {
+      const result = await ctx.api.call('POST', '/receipt/items', { text });
+      aiResults.replaceChildren(result.items.length
+        ? h('ul', { class: 'clean-list' }, result.items.map(item =>
+          h('li', {}, h('div', {}, h('strong', {}, item.name),
+            h('small', { class: 'cell-subtitle' }, categoryLabel(item.category_id))),
+            item.amount_text == null ? null : h('span', { class: 'num' }, item.amount_text + ' đ'))))
+        : h('p', { class: 'empty' }, 'Không tìm thấy hàng hóa hoặc dịch vụ riêng trong văn bản.'));
+    } catch (problem) {
+      aiResults.replaceChildren(h('p', { class: 'attention' }, problem.message));
+    }
+  }, 'primary');
+  const aiPanel = h('section', { id: 'receipt-review', class: 'card' },
+    h('h2', {}, 'Phân loại từng món'),
+    verifiedTotal != null && h('p', { class: 'muted' }, 'Tổng trên hóa đơn: ', money(verifiedTotal)),
+    aiText.field, classify, aiResults);
 
   root.append(
     h('div', { class: 'screen-toolbar capture-toolbar' },
@@ -71,9 +89,10 @@ export async function render(root, ctx) {
     const bill = entry.intent === 'create_recurring_bill';
     const target = { draft_id: entry.id, version: entry.version };
     const errors = Object.values(state.errors || {});
+    const payment = fields.receipt_payment;
     const buttons = h('div', { class: 'actions' });
     if (recognition.trim()) {
-      buttons.append(action('Xem và phân loại từng món', () => aiText.input.focus()));
+      buttons.append(action('Xem văn bản OCR', () => aiText.input.focus()));
     }
     if (expense || bill) buttons.append(action('Sửa bản nháp', async () => {
       let editor;
@@ -100,6 +119,8 @@ export async function render(root, ctx) {
       h('div', { class: 'draft-total' }, h('strong', {}, fields.description || fields.name || 'Đang bổ sung'),
         h('span', { class: 'num' }, money(fields.amount_vnd))),
       expense && h('p', { class: 'muted' }, [categoryLabel(fields.category_id), fields.date, fields.merchant].filter(Boolean).join(' · ')),
+      payment && h('p', { class: 'muted' },
+        'Đã tạm ứng: ', money(payment.advance_vnd), ' · Số dư trên phiếu: ', money(payment.balance_vnd)),
       errors.length > 0 && h('ul', { class: 'attention' }, errors.map(text => h('li', {}, text))), buttons);
   }
 }

@@ -76,9 +76,9 @@ export async function call(method, path, body = null) {
   return sendNew(method, path, body, null, mutation);
 }
 
-export async function upload(path, file) {
+export async function upload(path, file, fields = null) {
   if (!file?.size || file.size > MAX_FILE) throw new ApiError('Dung lượng tệp phải từ 1 byte đến 10 MB.');
-  return sendNew('POST', path, null, file, true);
+  return sendNew('POST', path, fields, file, true);
 }
 
 async function sendNew(method, path, body, file, durable) {
@@ -126,6 +126,7 @@ async function execute(request, durable) {
     if (request.file) {
       body = new FormData();
       body.append('file', request.file, request.file.name || 'receipt');
+      for (const [name, value] of Object.entries(request.body || {})) body.append(name, value);
     } else if (request.body !== null) {
       headers['Content-Type'] = 'application/json; charset=utf-8';
       body = JSON.stringify(request.body);

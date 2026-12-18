@@ -1,6 +1,6 @@
 import * as api from './api.js';
 import * as ui from './ui.js';
-import './theme.js';
+import { applyTheme } from './theme.js';
 
 const SCREENS = {
   chat: { title: 'Thêm khoản chi', short: 'Thêm chi', icon: '+', load: () => import('./screens/chat.js') },
@@ -20,8 +20,23 @@ document.getElementById('nav').replaceChildren(...navLinks);
 
 const monthKey = 'moneybot.web.month';
 let month = sessionStorage.getItem(monthKey) || ui.currentMonth();
-let receipt;
 let renderToken = 0;
+let appearanceToken;
+let appearance;
+
+function loadAppearance(token) {
+  if (appearanceToken !== token) {
+    appearanceToken = token;
+    applyTheme();
+    appearance = token ? api.call('GET', '/auth/appearance').then(({ theme }) => {
+      if (token === api.session.token()) applyTheme(theme);
+    }).catch(() => {
+      // Keep the default on transient failures and retry on the next render.
+      if (token === appearanceToken) appearanceToken = undefined;
+    }) : undefined;
+  }
+  return appearance;
+}
 
 function createContext() {
   return {
@@ -33,14 +48,6 @@ function createContext() {
     },
     refresh: show,
     pendingStatus: renderPendingBanner,
-    rememberReceipt(result) {
-      if (result?.ocr_text && result.draft?.id) {
-        receipt = { owner: api.session.email(), id: result.draft.id, text: result.ocr_text };
-      }
-    },
-    receiptText(draft) {
-      return receipt?.owner === api.session.email() && receipt?.id === draft?.id ? receipt.text : '';
-    },
   };
 }
 
@@ -74,7 +81,7 @@ function renderPendingBanner() {
     ui.button('Thử lại yêu cầu', async event => {
       event.currentTarget.disabled = true;
       try {
-        createContext().rememberReceipt(await api.retry());
+        await api.retry();
         ui.status('Yêu cầu đang chờ đã có kết quả.', 'ok');
         await show();
       } catch (error) {
@@ -86,7 +93,8 @@ function renderPendingBanner() {
 }
 
 async function show() {
-  const signedIn = Boolean(api.session.token());
+  const token = api.session.token();
+  const signedIn = Boolean(token);
   const name = signedIn ? current() : 'login';
   const screen = SCREENS[name];
   const mine = ++renderToken;
@@ -97,8 +105,9 @@ async function show() {
   const root = ui.h('div', { class: 'screen screen-' + name });
   document.getElementById('content').replaceChildren(root);
   try {
+    const loadingAppearance = loadAppearance(token);
     if (signedIn) {
-      await api.restorePending();
+      await Promise.all([api.restorePending(), loadingAppearance]);
       if (mine !== renderToken) return;
       renderPendingBanner();
     }
@@ -109,7 +118,7 @@ async function show() {
   }
 }
 
-api.onUnauthorized(() => { receipt = null; navigate('login'); });
+api.onUnauthorized(() => navigate('login'));
 window.addEventListener('hashchange', () => { ui.status(''); show(); });
 document.getElementById('refresh').addEventListener('click', () => { ui.status(''); show(); });
 show();
