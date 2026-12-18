@@ -30,12 +30,22 @@ final class ChatScreen {
             JSONObject fields = d.getJSONObject("fields");
             String description=fields.optString("description",fields.optString("name","Khoản chi"));
             host.text(box,description,16);
-            if(fields.has("amount_vnd")&&!fields.isNull("amount_vnd"))UiHelpers.moneyText(host,box,"Số tiền: ",fields.getLong("amount_vnd"),17,true);
+            long receiptTotal = fields.optLong("receipt_total_vnd");
+            if (fields.has("amount_vnd") && !fields.isNull("amount_vnd")) {
+                long amount = fields.getLong("amount_vnd");
+                String caption = receiptTotal == amount ? "Tổng trên hóa đơn: " : "Số tiền: ";
+                UiHelpers.moneyText(host, box, caption, amount, 17, true);
+            }
+            JSONObject receiptPayment = fields.optJSONObject("receipt_payment");
+            if (receiptPayment != null) {
+                UiHelpers.moneyText(host, box, "Đã tạm ứng: ", receiptPayment.getLong("advance_vnd"), 14, false);
+                UiHelpers.moneyText(host, box, "Số dư trên phiếu: ", receiptPayment.getLong("balance_vnd"), 14, false);
+            }
             if(fields.has("category_id")&&!fields.isNull("category_id"))host.text(box,"Danh mục: "+host.label(fields.getString("category_id")),14);
             if(fields.has("date")&&!fields.isNull("date"))host.text(box,"Ngày chi: "+fields.getString("date"),14);
             if (!recognized.trim().isEmpty()) {
                 host.button(box, "Xem văn bản OCR", () -> ReceiptCapture.showText(host, recognized));
-                host.button(box, "Phân loại từng món bằng AI", () -> ReceiptItems.open(host, recognized));
+                host.button(box, "Phân loại từng món bằng AI", () -> ReceiptItems.open(host, recognized, receiptTotal));
             }
             if(!state.optBoolean("can_confirm")||errors==null||errors.length()>0)host.text(box,"Kiểm tra thông tin trước khi xác nhận.",13);
             host.button(box, "Sửa bản nháp", () -> host.draftForm(d));

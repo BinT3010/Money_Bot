@@ -4,7 +4,7 @@ import os
 from threading import BoundedSemaphore
 from typing import Annotated, Literal
 
-from fastapi import Depends, File, Header, HTTPException, UploadFile
+from fastapi import Depends, File, Form, Header, HTTPException, UploadFile
 from pydantic import Field, StrictInt
 
 from moneybot import demo_access
@@ -79,7 +79,12 @@ def register(app, d):
     @app.get("/api/chat/{sid}")
     def chat_get(sid: str, s: FinanceStore = Depends(d.store)):
         with s.atomic():
-            return d.snapshot(d.engine(s, sid))
+            state = d.snapshot(d.engine(s, sid))
+            if state["draft"]:
+                text = s.receipt_text(state["draft"]["id"])
+                if text is not None:
+                    state["ocr_text"] = text
+            return state
 
     @app.post("/api/chat/{sid}")
     def chat_action(sid: str, body: ChatAction, k: str = Depends(d.key), s: FinanceStore = Depends(d.store)):
@@ -122,25 +127,51 @@ def register(app, d):
         return s.once(k, [sid, "notification", body.model_dump()], apply)
 
     @app.post("/api/chat/{sid}/receipt")
-    def receipt(sid: str, file: UploadFile = File(...), k: str = Depends(d.key), s: FinanceStore = Depends(d.store)):
+    def receipt(
+        sid: str,
+        file: UploadFile = File(...),
+        k: str = Depends(d.key),
+        s: FinanceStore = Depends(d.store),
+        replace_draft_id: Annotated[str | None, Form(min_length=1, max_length=80)] = None,
+        replace_draft_version: Annotated[int | None, Form(ge=1)] = None,
+    ):
+        if (replace_draft_id is None) != (replace_draft_version is None):
+            raise ValueError("Cần mã và phiên bản để thay bản nháp.")
+        replacement = (replace_draft_id, replace_draft_version) if replace_draft_id else None
         e = d.engine(s, sid)
         content = file.file.read(10 * 1024 * 1024 + 1)
         if len(content) > 10 * 1024 * 1024:
             raise ValueError("Tệp tối đa 10 MB.")
         digest = hashlib.sha256(content).hexdigest()
-        cached = s.cached(k, [sid, "receipt", digest])
+        payload = [sid, "receipt", digest]
+        if replacement:
+            payload.extend(replacement)
+        cached = s.cached(k, payload)
         if cached is not None:
             return cached
-        # OCR chạy ngoài transaction khóa ghi; tạo nháp và cache phản hồi nguyên tử sau đó.
+
+        def editable_state():
+            state = e.store.load_session(sid)
+            draft = state["draft"]
+            if state["pending"] or (draft and replacement is None):
+                raise ValueError("Hãy hoàn tất hoặc hủy bản nháp hiện tại trước khi gửi hóa đơn.")
+            if replacement and (not draft or (draft["id"], draft["version"]) != replacement):
+                raise HTTPException(409, "Bản nháp đã thay đổi. Hãy tải lại trước khi thay bản nháp.")
+            return state
+
+        editable_state()
+        # Read the upload before replacing the draft. Check the draft again
+        # inside the transaction in case another tab edited it during OCR.
         text = extract_text(content)
         fields, issues = receipt_fields(text, d.today())
+
         def apply():
-            state = e.store.load_session(sid)
-            if state["draft"] or state["pending"]:
-                raise ValueError("Hãy hoàn tất hoặc hủy bản nháp hiện tại trước khi gửi hóa đơn.")
+            state = editable_state()
             draft = Draft(intent="record_expense", fields=fields, issues=issues).to_dict()
-            state["draft"] = draft
+            state.update(draft=draft, switch_text=None)
             state["history"].append({"role": "user", "content": "[Ảnh/PDF hóa đơn]"})
             message = e.evaluate(state)
-            return {**d.snapshot(e, message), "ocr_text": text[:12000], "ocr_note": "OCR có thể sai, đặc biệt dấu tiếng Việt. Kiểm tra tiền/ngày/danh mục trước xác nhận."}
-        return s.once(k, [sid, "receipt", digest], apply)
+            return {**d.snapshot(e, message), "ocr_text": text[:MAX_OCR_CHARS],
+                    "ocr_note": "OCR có thể sai, đặc biệt dấu tiếng Việt. Kiểm tra tiền/ngày/danh mục trước xác nhận."}
+
+        return s.once(k, payload, apply)

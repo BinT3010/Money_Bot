@@ -1,0 +1,14 @@
+.screen-stats .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.screen-stats .metric { display: grid; align-content: start; gap: 5px; }
+.screen-stats .metric > span { font-weight: 650; }
+.screen-stats .metric > strong { font-size: clamp(22px, 2.75vw, 34px); letter-spacing: -.75px; }
+.screen-stats .metric > small { color: var(--muted); }
+.screen-stats .metric-primary { background: var(--metric-bg); border-color: var(--metric-line); }
+.screen-stats .trend { display: grid; gap: 13px; }
+.screen-stats .trend-row { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 10px; }
+.screen-stats .trend-row > span { color: var(--muted); font-size: 13px; }
+.screen-stats .category-row { display: grid; gap: 4px; padding: 4px 0 9px; }
+.screen-stats .category-label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+@media (max-width: 640px) {
+  .screen-stats .metrics { grid-template-columns: 1fr; gap: 0; }
+}

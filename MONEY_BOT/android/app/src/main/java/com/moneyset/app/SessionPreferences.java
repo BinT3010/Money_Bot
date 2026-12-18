@@ -10,9 +10,9 @@ final class SessionPreferences {
     String demoCa() { return prefs.getString("demoCa", ""); }
     String token() { return prefs.getString("token", ""); }
     String email() { return prefs.getString("email", ""); }
-    void restoreLegacyBase(boolean hasPendingRequest) {
+    void restoreLegacyBase() {
         // Earlier builds only stored a base address when the user changed it.
-        if (!prefs.contains("base") && (hasPendingRequest || !token().isEmpty() || !email().isEmpty())) {
+        if (!prefs.contains("base")) {
             prefs.edit().putString("base", LEGACY_API_BASE).commit();
         }
     }

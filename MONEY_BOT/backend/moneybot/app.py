@@ -12,7 +12,8 @@ from typing import Callable
 from typing import Annotated
 
 from fastapi import FastAPI, Depends, Header, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -35,15 +36,16 @@ class RouteDependencies:
     key: Callable
     engine: Callable
     snapshot: Callable
-    sign_in_only: bool
+    hosted: bool
+    registration_enabled: bool
 
 
-class HostedLoginBodyLimit:
+class HostedCredentialsBodyLimit:
     def __init__(self, app):
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if (scope["type"] != "http" or scope["path"] != "/api/auth/login"
+        if (scope["type"] != "http" or scope["path"] not in {"/api/auth/login", "/api/auth/register"}
                 or scope["method"] != "POST"):
             await self.app(scope, receive, send)
             return
@@ -55,7 +57,7 @@ class HostedLoginBodyLimit:
                 return
             chunk = message.get("body", b"")
             if len(body) + len(chunk) > 4096:
-                response = JSONResponse(status_code=413, content={"message": "Yêu cầu đăng nhập quá lớn."},
+                response = JSONResponse(status_code=413, content={"message": "Yêu cầu xác thực quá lớn."},
                                         headers={"Cache-Control": "private, no-store"})
                 await response(scope, receive, send)
                 return
@@ -79,12 +81,13 @@ def create_app(data_dir=None, today_provider=None):
     root.mkdir(parents=True, exist_ok=True)
     auth = Auth(root / "accounts.sqlite3")
     today = today_provider or local_today
-    sign_in_only = os.environ.get("MONEYBOT_SIGN_IN_ONLY") == "1"
+    hosted = os.environ.get("MONEYBOT_SIGN_IN_ONLY") == "1"
+    registration_enabled = not hosted or os.environ.get("MONEYBOT_ALLOW_REGISTRATION") == "1"
     require_demo_key = os.environ.get("MONEYBOT_REQUIRE_DEMO_KEY") == "1"
-    if sign_in_only and (require_demo_key or os.environ.get(demo_access.HASH_FILE_ENV)):
-        raise RuntimeError("The sign-in-only server must not require a shared demo key.")
+    if hosted and (require_demo_key or os.environ.get(demo_access.HASH_FILE_ENV)):
+        raise RuntimeError("The hosted server must not require a shared demo key.")
     app = FastAPI(title="Money Bot", version="2.0.0", description="Python API + Android Java. Mọi thao tác ghi cần xác nhận và khóa chống lặp.",
-                  openapi_url=None if sign_in_only else "/openapi.json")
+                  openapi_url=None if hosted else "/openapi.json")
 
     if require_demo_key:
         try:
@@ -109,7 +112,7 @@ def create_app(data_dir=None, today_provider=None):
             response.headers["X-Robots-Tag"] = "noindex"
             return response
 
-    if sign_in_only:
+    if hosted:
         @app.middleware("http")
         async def hosted_access(request: Request, call_next):
             response = await check_hosted_access(request)
@@ -120,9 +123,9 @@ def create_app(data_dir=None, today_provider=None):
 
         async def check_hosted_access(request):
             path = request.url.path
-            if path == "/api/auth/register":
+            if path == "/api/auth/register" and not registration_enabled:
                 return JSONResponse(status_code=403, content={"message": "Tài khoản do người quản lý demo cấp."})
-            if path == "/api/auth/login" and request.method == "POST":
+            if path in {"/api/auth/login", "/api/auth/register"} and request.method == "POST":
                 return None
             if path.startswith("/api/") and path != "/api/health":
                 authorization = request.headers.get("authorization", "")
@@ -133,7 +136,7 @@ def create_app(data_dir=None, today_provider=None):
                 return JSONResponse(status_code=401, content={"message": "Vui lòng đăng nhập."})
             return None
 
-        app.add_middleware(HostedLoginBodyLimit)
+        app.add_middleware(HostedCredentialsBodyLimit)
 
     @app.exception_handler(ValueError)
     async def bad_value(request, exc):
@@ -181,10 +184,43 @@ def create_app(data_dir=None, today_provider=None):
         return {"status": "ok", "version": "2.0.0", "today": today().isoformat()}
 
     deps = RouteDependencies(auth=auth, today=today, token=token, user=user, store=store, key=key,
-                           engine=engine, snapshot=snapshot, sign_in_only=sign_in_only)
+                           engine=engine, snapshot=snapshot, hosted=hosted,
+                           registration_enabled=registration_enabled)
     for module in (auth_routes, chat, transactions, budget, bills):
         module.register(app, deps)
+    mount_web(app, registration_enabled=registration_enabled and not require_demo_key)
     return app
+
+
+WEB_DIR = Path(__file__).resolve().parents[2] / "web"
+
+
+class WebFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; object-src 'none'; base-uri 'none'; "
+            "frame-ancestors 'none'; form-action 'self'"
+        )
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+def mount_web(app, web_dir=WEB_DIR, *, registration_enabled=True):
+    if not Path(web_dir).is_dir():
+        return
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/web", include_in_schema=False)
+    def web_root():
+        return RedirectResponse("/web/")
+
+    @app.get("/web/config.json", include_in_schema=False)
+    def web_config():
+        return JSONResponse({"registration": registration_enabled}, headers={"Cache-Control": "no-store"})
+
+    app.mount("/web", WebFiles(directory=web_dir, html=True), name="web")
 
 
 app = create_app()

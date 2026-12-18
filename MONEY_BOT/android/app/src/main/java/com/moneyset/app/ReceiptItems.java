@@ -14,11 +14,14 @@ import org.json.JSONObject;
 final class ReceiptItems {
     private static final int MAX_OCR_CHARS = 12000;
 
-    static void open(MainActivity host, String recognized) {
+    static void open(MainActivity host, String recognized, long receiptTotal) {
         LinearLayout form = host.column();
         int padding = host.dp(20);
         form.setPadding(padding, padding, padding, 0);
         host.text(form, "Văn bản sẽ được gửi đến mô hình AI của trường. Bạn có thể xóa thông tin riêng tư trước khi gửi.", 14);
+        if (receiptTotal > 0) {
+            UiHelpers.moneyText(host, form, "Tổng trên hóa đơn: ", receiptTotal, 16, true);
+        }
         EditText input = host.input(form, "Văn bản hóa đơn", recognized, false);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         input.setSingleLine(false);
@@ -40,7 +43,7 @@ final class ReceiptItems {
             host.api.classifyReceiptText(text, response -> {
                 if (!dialog.isShowing() || host.isDestroyed()) return;
                 JSONArray items = ((JSONObject) response).getJSONArray("items");
-                show(host, items);
+                show(host, items, receiptTotal);
                 dialog.dismiss();
             }, message -> {
                 if (!dialog.isShowing() || host.isDestroyed()) return;
@@ -51,12 +54,15 @@ final class ReceiptItems {
         });
     }
 
-    static void show(MainActivity host, JSONArray items) throws Exception {
+    static void show(MainActivity host, JSONArray items, long receiptTotal) throws Exception {
         ScrollView scroll = new ScrollView(host);
         LinearLayout results = host.column();
         int padding = host.dp(20);
         results.setPadding(padding, padding, padding, 0);
         host.text(results, "Gợi ý để kiểm tra. Chưa lưu khoản chi nào từ danh sách này.", 14);
+        if (receiptTotal > 0) {
+            UiHelpers.moneyText(host, results, "Tổng trên hóa đơn: ", receiptTotal, 16, true);
+        }
         if (items.length() == 0) host.text(results, "Không tìm thấy món hàng trong văn bản.", 16);
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.getJSONObject(i);

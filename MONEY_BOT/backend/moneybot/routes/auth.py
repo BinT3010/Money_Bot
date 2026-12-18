@@ -1,7 +1,8 @@
 """Tài khoản: đăng ký, đăng nhập, đăng xuất, đổi mật khẩu, danh mục."""
 from threading import BoundedSemaphore
+from typing import Literal
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Response
 from pydantic import Field
 
 from moneybot.money_chat.models import CATEGORIES
@@ -18,25 +19,32 @@ class PasswordChange(StrictModel):
     new_password: str = Field(max_length=128)
 
 
+class Appearance(StrictModel):
+    theme: Literal["android", "green"]
+
+
 def register(app, d):
-    login_slots = BoundedSemaphore(2)
+    credential_slots = BoundedSemaphore(2)
+
+    def authenticate(operation, body):
+        if not d.hosted:
+            return operation(body.email, body.password)
+        if not credential_slots.acquire(blocking=False):
+            raise HTTPException(429, "Hệ thống đang xử lý yêu cầu tài khoản. Hãy thử lại.")
+        try:
+            return operation(body.email, body.password)
+        finally:
+            credential_slots.release()
 
     @app.post("/api/auth/register")
     def register_account(body: Credentials):
-        if d.sign_in_only:
+        if not d.registration_enabled:
             raise HTTPException(403, "Tài khoản do người quản lý demo cấp.")
-        return d.auth.register(body.email, body.password)
+        return authenticate(d.auth.register, body)
 
     @app.post("/api/auth/login")
     def login(body: Credentials):
-        if not d.sign_in_only:
-            return d.auth.login(body.email, body.password)
-        if not login_slots.acquire(blocking=False):
-            raise HTTPException(429, "Đăng nhập đang bận. Hãy thử lại.")
-        try:
-            return d.auth.login(body.email, body.password)
-        finally:
-            login_slots.release()
+        return authenticate(d.auth.login, body)
 
     @app.post("/api/auth/logout")
     def logout(t: str = Depends(d.token), uid: str = Depends(d.user)):
@@ -47,6 +55,17 @@ def register(app, d):
     def change_password(body: PasswordChange, uid: str = Depends(d.user)):
         d.auth.change(uid, body.old_password, body.new_password)
         return {"ok": True, "message": "Đã đổi mật khẩu. Đăng nhập lại trên các thiết bị."}
+
+    @app.get("/api/auth/appearance")
+    def appearance(response: Response, uid: str = Depends(d.user)):
+        response.headers["Cache-Control"] = "no-store"
+        return {"theme": d.auth.theme(uid)}
+
+    @app.put("/api/auth/appearance")
+    def update_appearance(body: Appearance, response: Response, uid: str = Depends(d.user)):
+        d.auth.set_theme(uid, body.theme)
+        response.headers["Cache-Control"] = "no-store"
+        return body
 
     @app.get("/api/categories")
     def categories(uid: str = Depends(d.user)):

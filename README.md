@@ -50,13 +50,10 @@ Mở thư mục `MONEY_BOT/android` trong Android Studio, chọn **Gradle JDK 17
 
 ### 3. Kết nối ứng dụng
 
-Trên máy tính, tạo tệp `moneybot-local.txt` với nội dung sau rồi chép vào **Downloads** của máy ảo Android.
-
-```json
-{"api_base":"http://10.0.2.2:8080/api"}
-```
-
-Trong ứng dụng, chọn **Mở tệp cấu hình**, mở tệp vừa chép rồi chọn **Tạo tài khoản**. Nhập `ăn trưa 45k`, xác nhận bản nháp và mở **Thống kê** để xem khoản chi. Trên điện thoại thật, dùng URL HTTPS mà người vận hành máy chủ cung cấp.
+Bản build mặc định trên máy ảo tự kết nối đến `http://10.0.2.2:8080/api`.
+Chọn **Tạo tài khoản** trong ứng dụng, nhập `ăn trưa 45k`, xác nhận bản nháp
+và mở **Thống kê** để xem khoản chi. Trên điện thoại thật, cài bản APK đã
+cấu hình sẵn URL HTTPS của máy chủ.
 
 ## Tài liệu
 

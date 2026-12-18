@@ -1,7 +1,5 @@
 package com.moneyset.app;
 
-import android.content.Intent;
-import android.net.Uri;
 import android.util.Base64;
 import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
@@ -18,7 +16,6 @@ import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManagerFactory;
 
 final class DemoConfig {
-    static final int PICK = 104;
     private static final int MAX_BYTES = 16384;
     final String base, accessKey, ca;
 
@@ -26,31 +23,6 @@ final class DemoConfig {
         this.base = base;
         this.accessKey = accessKey;
         this.ca = ca;
-    }
-
-    static void choose(MainActivity host) {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("text/plain");
-        host.startActivityForResult(intent, PICK);
-    }
-
-    static void install(MainActivity host, Uri uri) throws Exception {
-        if (host.api.isBusy() || host.api.pending()) {
-            throw new IOException("Hãy hoàn tất yêu cầu đang chờ trước khi đổi cấu hình.");
-        }
-        DemoConfig config;
-        try (InputStream stream = host.getContentResolver().openInputStream(uri)) {
-            if (stream == null) throw new IOException("Không đọc được tệp.");
-            config = parse(stream);
-        } catch (Exception e) {
-            throw new IOException("Tệp cấu hình Money Bot không hợp lệ hoặc đã hết hạn.", e);
-        }
-        if (ApiClient.hosted() && !config.base.startsWith("https://")) {
-            throw new IOException("Máy chủ demo cần dùng HTTPS.");
-        }
-        host.api.configure(config);
-        if (host.api.token().isEmpty()) host.login();
-        else host.shell();
     }
 
     static DemoConfig parse(InputStream stream) throws Exception {

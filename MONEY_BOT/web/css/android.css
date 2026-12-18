@@ -1,0 +1,129 @@
+:root[data-theme="android"] {
+  font-family: Roboto, "Segoe UI", system-ui, sans-serif;
+  --bg: #f4f7fc;
+  --ink: #1e293b;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --brand: #4f46e5;
+  --brand-soft: #eef2ff;
+  --brand-hover: #4338ca;
+  --focus: #4f46e5;
+  --field-label: #334155;
+  --field-line: #cbd5e1;
+  --brand-mark: #eef2ff;
+  --brand-mark-ink: #4338ca;
+  --brand-icon: currentColor;
+  --nav-brand: #1e293b;
+  --nav-line: #e2e8f0;
+  --sidebar: #fff;
+  --sidebar-ink: #475569;
+  --sidebar-active: #4f46e5;
+  --ok: #15803d;
+  --ok-line: #bbf7d0;
+  --warn: #92400e;
+  --danger: #b91c1c;
+  --danger-line: #fca5a5;
+  --danger-soft: #fef2f2;
+  --empty-bg: #f4f7fc;
+  --meter-track: #e2e8f0;
+  --meter-fill: #4f46e5;
+  --bot-bubble: #f1f5f9;
+  --user-bubble: #eef2ff;
+  --user-bubble-ink: #3730a3;
+  --draft-bg: #f8faff;
+  --draft-line: #c7d2fe;
+  --metric-bg: #fff;
+  --metric-line: #e2e8f0;
+  --shadow: transparent;
+  --backdrop: rgb(15 23 42 / 48%);
+  --gap: 14px;
+}
+
+[data-theme="android"] .sidebar { border-inline-end: 1px solid var(--line); }
+[data-theme="android"] .sidebar :focus-visible { outline-color: var(--focus); }
+[data-theme="android"] .nav-link { border-radius: 12px; }
+[data-theme="android"] .nav-link:hover:not([aria-current]) { background: var(--brand-soft); color: var(--brand); }
+[data-theme="android"] .btn { min-height: 46px; border-radius: 13px; }
+[data-theme="android"] .btn:not(.primary, .danger) { border-color: var(--line); }
+[data-theme="android"] .btn.small { min-height: 38px; }
+[data-theme="android"] input, [data-theme="android"] select, [data-theme="android"] textarea { border-radius: 11px; }
+[data-theme="android"] .capture-toolbar .btn { min-width: min(100%, 280px); font-size: 16px; }
+[data-theme="android"] .metric-funds { color: var(--ok); }
+[data-theme="android"] .metric-outflow, [data-theme="android"] .metric-primary > strong { color: var(--danger); }
+[data-theme="android"] .trend-row { --meter-fill: #4e37a0; }
+[data-theme="android"] [data-category="shopping"] { --meter-fill: #0ea5e9; }
+[data-theme="android"] [data-category="transport"] { --meter-fill: #10b981; }
+[data-theme="android"] [data-category="utilities"] { --meter-fill: #f59e0b; }
+[data-theme="android"] [data-category="entertainment"] { --meter-fill: #ec4899; }
+[data-theme="android"] [data-category="other"] { --meter-fill: #64748b; }
+
+@media (max-width: 720px) {
+  :root[data-theme="android"] { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  [data-theme="android"] .layout { display: block; min-height: 100svh; }
+  [data-theme="android"] .main { padding: 12px 18px; }
+  [data-theme="android"] body:not(.signed-out) .main {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  [data-theme="android"] .sidebar {
+    position: fixed;
+    inset: auto 18px max(8px, env(safe-area-inset-bottom)) 18px;
+    z-index: 2;
+    width: auto;
+    height: 58px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    box-shadow: 0 4px 16px rgb(15 23 42 / 10%);
+  }
+  [data-theme="android"] .sidebar .brand, [data-theme="android"] .sidebar-user, [data-theme="android"] .nav-icon,
+  [data-theme="android"] .nav-label:has(+ .nav-short) { display: none; }
+  [data-theme="android"] #nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    height: 100%;
+    overflow: visible;
+  }
+  [data-theme="android"] .nav-short { display: inline; }
+  [data-theme="android"] .nav-link {
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 2px;
+    font-size: clamp(10px, 2.9vw, 13px);
+    white-space: normal;
+    text-align: center;
+  }
+  [data-theme="android"] .nav-link:focus-visible { outline-offset: -3px; }
+  [data-theme="android"] .topbar { min-height: 58px; margin-bottom: 4px; }
+  [data-theme="android"] .topbar h1 { font-size: 23px; letter-spacing: normal; }
+  [data-theme="android"] .topbar .btn { flex: 0 0 auto; min-height: 44px; }
+  [data-theme="android"] .form-grid { grid-template-columns: 1fr; }
+  [data-theme="android"] .capture-toolbar .btn { width: 100%; }
+  [data-theme="android"] .chat-compose {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px;
+  }
+  [data-theme="android"] .chat-compose .field { margin-bottom: 0; }
+  [data-theme="android"] .chat-compose textarea {
+    height: 48px;
+    min-height: 48px;
+  }
+  [data-theme="android"] .chat-compose .btn, [data-theme="android"] .screen-login .actions .primary {
+    color: var(--brand);
+    background: var(--surface);
+    border-color: var(--line);
+  }
+  [data-theme="android"] .chat-compose .btn { min-width: 64px; min-height: 48px; }
+  [data-theme="android"] .chat-compose .btn:hover, [data-theme="android"] .screen-login .actions .primary:hover {
+    background: var(--brand-soft);
+  }
+  [data-theme="android"] body.signed-out .main { margin: 0 auto; }
+  [data-theme="android"] .login-panel { padding: 0; border: 0; background: transparent; }
+  [data-theme="android"] .login-brand { min-height: 58px; margin-bottom: 12px; font-size: 23px; color: var(--ink); }
+  [data-theme="android"] .login-brand .brand-mark { display: none; }
+  [data-theme="android"] .screen-login h1 { font-size: 19px; letter-spacing: normal; }
+  [data-theme="android"] .screen-login .actions { flex-direction: column; align-items: stretch; }
+}
