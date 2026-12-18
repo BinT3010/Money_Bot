@@ -188,4 +188,4 @@ Backend chính nằm trong package `moneybot`; các import cũ được giữ t�
 Java tách AuthScreen, ChatScreen, StatsScreen, BudgetScreen, BillsScreen và UiHelpers;
 MainActivity giữ lifecycle/điều hướng/chọn file. ApiClient giữ giao diện công khai;
 HttpExecutor xử lý HTTP tuần tự. Hợp đồng API và dữ liệu lưu không đổi.
-APK có sẵn là artifact trước refactor; phải build và kiểm thử lại trước khi phân phối.
+[APK demo 2.3.4](dist/MoneyBot-debug.apk) dùng máy chủ HTTPS của nhóm. Dùng lệnh build ở trên nếu cần kết nối tới máy chủ khác.

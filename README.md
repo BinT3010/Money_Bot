@@ -52,7 +52,7 @@ Mở thư mục `MONEY_BOT/android` trong Android Studio, chọn **Gradle JDK 17
 
 Bản build mặc định trên máy ảo tự kết nối đến `http://10.0.2.2:8080/api`.
 Chọn **Tạo tài khoản** trong ứng dụng, nhập `ăn trưa 45k`, xác nhận bản nháp
-và mở **Thống kê** để xem khoản chi. Trên điện thoại thật, cài bản APK đã
+và mở **Thống kê** để xem khoản chi. Trên điện thoại thật, cài [APK demo](MONEY_BOT/dist/MoneyBot-debug.apk) đã
 cấu hình sẵn URL HTTPS của máy chủ.
 
 ## Tài liệu
