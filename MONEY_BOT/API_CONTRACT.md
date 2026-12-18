@@ -49,6 +49,12 @@ For receipt drafts, `receipt_total_vnd` is the verified printed total and
 reconciled with an advance and signed balance, `receipt_payment` contains
 `total_vnd`, `advance_vnd`, and `balance_vnd` as shown on the bill.
 
+The active receipt draft's OCR text is available as `ocr_text` on
+`GET /api/chat/{sid}`. To replace an active draft, include the multipart
+fields `replace_draft_id` and `replace_draft_version` with the new upload.
+An unreadable upload keeps the previous draft. A stale replacement returns
+HTTP `409`.
+
 ## Receipt item classification
 
 `POST /api/receipt/items` accepts the account's Bearer token and a JSON body.

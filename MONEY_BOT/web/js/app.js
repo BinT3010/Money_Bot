@@ -20,7 +20,6 @@ document.getElementById('nav').replaceChildren(...navLinks);
 
 const monthKey = 'moneybot.web.month';
 let month = sessionStorage.getItem(monthKey) || ui.currentMonth();
-let receipt;
 let renderToken = 0;
 let appearanceToken;
 let appearance;
@@ -49,14 +48,6 @@ function createContext() {
     },
     refresh: show,
     pendingStatus: renderPendingBanner,
-    rememberReceipt(result) {
-      if (result?.ocr_text && result.draft?.id) {
-        receipt = { owner: api.session.email(), id: result.draft.id, text: result.ocr_text };
-      }
-    },
-    receiptText(draft) {
-      return receipt?.owner === api.session.email() && receipt?.id === draft?.id ? receipt.text : '';
-    },
   };
 }
 
@@ -90,7 +81,7 @@ function renderPendingBanner() {
     ui.button('Thử lại yêu cầu', async event => {
       event.currentTarget.disabled = true;
       try {
-        createContext().rememberReceipt(await api.retry());
+        await api.retry();
         ui.status('Yêu cầu đang chờ đã có kết quả.', 'ok');
         await show();
       } catch (error) {
@@ -127,7 +118,7 @@ async function show() {
   }
 }
 
-api.onUnauthorized(() => { receipt = null; navigate('login'); });
+api.onUnauthorized(() => navigate('login'));
 window.addEventListener('hashchange', () => { ui.status(''); show(); });
 document.getElementById('refresh').addEventListener('click', () => { ui.status(''); show(); });
 show();

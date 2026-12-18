@@ -92,6 +92,51 @@ def test_rejected_receipt_keeps_existing_draft_then_cancel(client):
     action(client, {'action': 'cancel', 'draft_id': d['id'], 'version': d['version']})
     assert rows(client) == []
 
+def test_web_receipt_recovers_ocr_only_for_its_active_draft(client):
+    ocr = "BÁNH MÌ 25.000\nTỔNG CỘNG 25.000\n12/11/2026"
+    with patch("moneybot.routes.chat.extract_text", return_value=ocr):
+        upload = client.post("/api/chat/web/receipt", files={"file": ("r.png", b"first receipt")},
+                             headers={"Idempotency-Key": "web-receipt-first"})
+    assert upload.status_code == 200
+    assert client.get("/api/chat/web").json()["ocr_text"] == ocr
+    assert "ocr_text" not in client.get("/api/chat/android").json()
+
+    draft = upload.json()["draft"]
+    cancel = client.post("/api/chat/web", headers={"Idempotency-Key": "web-cancel-first"}, json={
+        "action": "cancel", "draft_id": draft["id"], "version": draft["version"],
+    })
+    assert cancel.status_code == 200
+    assert "ocr_text" not in client.get("/api/chat/web").json()
+
+
+def test_web_replacement_is_atomic_and_keeps_receipt_text(client):
+    first = client.post("/api/chat/web", json={"action": "send", "text": "ăn trưa 45k"},
+                        headers={"Idempotency-Key": "web-draft-first"}).json()["draft"]
+    path = "/api/chat/web/receipt"
+    files = {"file": ("r.png", b"replacement receipt")}
+    data = {"replace_draft_id": first["id"], "replace_draft_version": first["version"]}
+    with patch("moneybot.routes.chat.extract_text", side_effect=ValueError("Tệp hóa đơn bị lỗi.")):
+        failure = client.post(path, data=data, files=files, headers={"Idempotency-Key": "web-replace-first"})
+    assert failure.status_code == 400
+    assert client.get("/api/chat/web").json()["draft"] == first
+
+    stale = {**data, "replace_draft_version": first["version"] + 1}
+    with patch("moneybot.routes.chat.extract_text", side_effect=AssertionError("stale drafts skip OCR")):
+        response = client.post(path, data=stale, files=files, headers={"Idempotency-Key": "web-replace-stale"})
+    assert response.status_code == 409
+
+    ocr = "CÀ PHÊ 25.000\nTỔNG CỘNG 25.000\n12/11/2026"
+    with patch("moneybot.routes.chat.extract_text", return_value=ocr):
+        response = client.post(path, data=data, files=files, headers={"Idempotency-Key": "web-replace-first"})
+    assert response.status_code == 200
+    assert response.json()["draft"]["id"] != first["id"]
+    assert client.get("/api/chat/web").json()["ocr_text"] == ocr
+    with patch("moneybot.routes.chat.extract_text", side_effect=AssertionError("retry is cached")):
+        replay = client.post(path, data=data, files=files, headers={"Idempotency-Key": "web-replace-first"})
+    assert replay.json() == response.json()
+    assert rows(client) == []
+
+
 @pytest.mark.parametrize('text', ['Store: CAFE MINH\nRECEIPT\nTOTAL 45,000\n12/11/2026', 'CAFE MINH\nRECEIPT\nTOTAL 45,000\n12/11/2026'])
 def test_merchant_is_not_category_evidence(text):
     fields, issues = receipt_fields(text, TODAY)
